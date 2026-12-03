@@ -194,6 +194,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Absolute", "絶対");
 		m.put("Absolute or relative url of the image", "画像の絶対または相対 URL");
 		m.put("Absolute or relative url of the link", "リンクの絶対または相対 URL");
+		m.put("Absolute path in job containers", "ジョブコンテナ内の絶対パス");
 		m.put("Access", "アクセス");
 		m.put("Access Anonymously", "匿名でアクセス");
 		m.put("Access Build Log", "ビルドログにアクセス");
@@ -214,7 +215,6 @@ public class Translation_ja extends TranslationResourceBundle {
 			"アクセストークンは API アクセスおよびリポジトリのプル/プッシュを目的としています。Web UI にサインインするためには使用できません");
 		m.put("Access token is intended for api access or repository pull/push. It cannot be used to sign in to web ui", 
 			"アクセストークンは API アクセスまたはリポジトリのプル/プッシュを目的としています。Web UI にサインインするためには使用できません");
-		m.put("Access token regenerated successfully", "アクセストークンが正常に再生成されました");
 		m.put("Access token regenerated, make sure to update the token at agent side", "アクセストークンが再生成されました。エージェント側でトークンを更新することを確認してください");
 		m.put("Accessible Sites", "アクセス可能なサイト");
 		m.put("Account Email", "アカウントメール");
@@ -423,6 +423,8 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Application Access", "アプリケーションアクセス");
 		m.put("Application deleted", "アプリケーションが削除されました");
 		m.put("Application registered", "アプリケーションが登録されました");
+		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
+			"アプリケーションは、このJSON Web Key Set (JWKS) エンドポイントから公開鍵を取得します。鍵が再生成されてもURLは変わりません。");
 		m.put("Applications with access to your account and selected projects. Open an application to review its tokens and permissions, or revoke its access.", 
 			"アカウントおよび選択されたプロジェクトにアクセスできるアプリケーション。トークンと権限を確認するか、アクセスを取り消すにはアプリケーションを開いてください。");
 		m.put("Apply suggested change from code comment", "コードコメントから提案された変更を適用");
@@ -1020,19 +1022,24 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Copy Files with SCP", "SCPでファイルをコピー");
 		m.put("Copy Markdown", "Markdownをコピー");
 		m.put("Copy Selected Issues To...", "選択された課題を...にコピー");
+		m.put("Copy access token", "アクセス トークンをコピー");
 		m.put("Copy as Markdown", "Markdownとしてコピー");
 		m.put("Copy client ID", "クライアントIDをコピー");
 		m.put("Copy client secret", "クライアントシークレットをコピー");
 		m.put("Copy dashboard", "ダッシュボードをコピー");
 		m.put("Copy permanent link", "永久リンクをコピー");
 		m.put("Copy public key", "公開鍵をコピー");
+		m.put("Copy public key URL", "公開鍵URLをコピー");
 		m.put("Copy selected text to clipboard", "選択されたテキストをクリップボードにコピー");
+		m.put("Copy terminal text", "ターミナルテキストをコピー");
 		m.put("Copy the client secret now. It will not be shown again.", "今すぐクライアントシークレットをコピーしてください。再表示されることはありません。");
 		m.put("Copy this executor", "このエグゼキューターをコピー");
 		m.put("Copy this provisioner", "このプロビジョナーをコピー");
 		m.put("Copy this rule", "このルールをコピー");
 		m.put("Copy this spec", "このスペックをコピー");
 		m.put("Copy to clipboard", "クリップボードにコピー");
+		m.put("Copy your access token now. It will not be shown again.", "今すぐアクセス トークンをコピーしてください。再表示はされません。");
+		m.put("Could not copy to clipboard", "クリップボードにコピーできませんでした");
 		m.put("Count", "カウント");
 		m.put("Coverage Statistics", "カバレッジ統計");
 		m.put("Covered", "カバー済み");
@@ -1117,11 +1124,6 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Current Iteration", "現在のイテレーション");
 		m.put("Current Value", "現在の値");
 		m.put("Current avatar", "現在のアバター");
-		m.put("Current context is different from the context when this comment is added, click to show the comment context", 
-			"このコメントが追加された時のコンテキストと現在のコンテキストが異なります。コメントのコンテキストを表示するにはクリックしてください");
-		m.put("Current context is different from the context when this reply is added, click to show the reply context", 
-			"この返信が追加された時のコンテキストと現在のコンテキストが異なります。返信のコンテキストを表示するにはクリックしてください");
-		m.put("Current context is different from this action, click to show the comment context", "このアクションと現在のコンテキストが異なります。コメントのコンテキストを表示するにはクリックしてください");
 		m.put("Current platform", "現在のプラットフォーム");
 		m.put("Current project", "現在のプロジェクト");
 		m.put("Current step index / total number of steps", "現在のステップインデックス / 総ステップ数");
@@ -1262,7 +1264,6 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Description too long", "説明が長すぎます");
 		m.put("Destination Path", "宛先パス");
 		m.put("Destinations", "宛先");
-		m.put("Diff is too large to be displayed.", "差分が大きすぎて表示できません。");
 		m.put("Diff options", "差分オプション");
 		m.put("Digest", "ダイジェスト");
 		m.put("Digest invalid", "ダイジェストが無効");
@@ -1386,6 +1387,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Download log", "ログをダウンロード");
 		m.put("Download patch", "パッチをダウンロード");
 		m.put("Download tag archive", "タグアーカイブをダウンロード");
+		m.put("Download this patch?", "このパッチをダウンロードしますか？");
 		m.put("Drop files here or click to upload", "ファイルをここにドロップするか、クリックしてアップロードしてください");
 		m.put("Dry Run", "ドライラン");
 		m.put("Due Date", "期限日");
@@ -1659,6 +1661,8 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("File name", "ファイル名");
 		m.put("File name patterns such as *.java, *.c", "ファイル名パターン（例: *.java, *.c）");
 		m.put("File not found", "ファイルが見つかりません");
+		m.put("File or directory on the server/agent filesystem. Keep the source, any symlink targets, and their parent directories under administrator control. If the server/agent runs in Docker, bind mount it into the server/agent first and specify the path visible inside it", 
+			"サーバー/エージェントのファイルシステム上のファイルまたはディレクトリ。ソース、シンボリックリンクのターゲット、およびその親ディレクトリを管理者の管理下に置いてください。サーバー/エージェントがDockerで実行されている場合、最初にそれをサーバー/エージェントにバインドマウントし、その中で見えるパスを指定してください");
 		m.put("Files", "ファイル一覧");
 		m.put("Files to Be Indexed", "インデックス対象のファイル");
 		m.put("Filter", "フィルター");
@@ -2014,6 +2018,8 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Inherit from parent", "親から継承");
 		m.put("Inherited", "継承済み");
 		m.put("Initialization", "初期化");
+		m.put("Inline comments and thread updates don't email watchers. To notify them, post a comment on the pull request, approve it, or request changes", 
+			"インラインコメントやスレッドの更新はウォッチャーにメール通知されません。通知するには、プルリクエストにコメントを投稿するか、承認するか、変更をリクエストしてください");
 		m.put("Input Spec", "入力仕様");
 		m.put("Input URL", "入力URL");
 		m.put("Input allowed CORS origin, hit ENTER to add", "許可されたCORSオリジンを入力し、ENTERを押して追加");
@@ -2036,7 +2042,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Interpreter", "インタープリター");
 		m.put("Invalid GPG signature", "無効なGPG署名");
 		m.put("Invalid PCRE syntax", "無効なPCRE構文");
-		m.put("Invalid access token: {0}", "無効なアクセス トークン: {0}");
+		m.put("Invalid access token", "無効なアクセス トークン");
 		m.put("Invalid build number: {0}", "無効なビルド番号: {0}");
 		m.put("Invalid credentials", "無効な資格情報");
 		m.put("Invalid date range, expecting \"yyyy-MM-dd to yyyy-MM-dd\"", "無効な日付範囲、\"yyyy-MM-dd to yyyy-MM-dd\"を期待しています");
@@ -2047,7 +2053,6 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Invalid pack ID: {0}", "無効なパックID: {0}");
 		m.put("Invalid pull request number: {0}", "無効なプルリクエスト番号: {0}");
 		m.put("Invalid request path", "無効なリクエストパス");
-		m.put("Invalid selection, click for details", "無効な選択、詳細をクリックしてください");
 		m.put("Invalid ssh signature", "無効なssh署名");
 		m.put("Invalid state response", "無効な状態応答");
 		m.put("Invalid state. Please make sure you are visiting ${productName} using server url specified in system setting", 
@@ -2228,6 +2233,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Key Fingerprint", "キーのフィンガープリント");
 		m.put("Key ID", "キーID");
 		m.put("Key Secret", "キーシークレット");
+		m.put("Key Size", "鍵サイズ");
 		m.put("Key Type", "キーの種類");
 		m.put("Keys", "キー");
 		m.put("Kubectl Config File", "Kubectl設定ファイル");
@@ -2443,6 +2449,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Most probably there are import errors in the <a wicket:id=\"buildSpec\">build spec</a>", 
 			"<a wicket:id=\"buildSpec\">ビルド仕様</a>にインポートエラーがある可能性が高いです");
 		m.put("Mount Docker Sock", "Dockerソケットをマウント");
+		m.put("Mount this path read-only at the specified container target", "このパスを指定されたコンテナターゲットに読み取り専用でマウント");
 		m.put("Move", "移動");
 		m.put("Move All Queried Issues To...", "すべてのクエリ済み課題を移動...");
 		m.put("Move All Queried Projects To...", "すべてのクエリ済みプロジェクトを移動...");
@@ -2467,7 +2474,6 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Name Of Empty Value", "空の値の名前");
 		m.put("Name On the Other Side", "反対側の名前");
 		m.put("Name Prefix", "名前の接頭辞");
-		m.put("Name already used by another access token of the owner", "所有者の別のアクセストークンで既に使用されている名前");
 		m.put("Name already used by another link", "別のリンクで既に使用されている名前");
 		m.put("Name and name on the other side should be different", "名前と反対側の名前は異なる必要があります");
 		m.put("Name containing spaces or starting with dash needs to be quoted", "スペースを含む名前やダッシュで始まる名前は引用符で囲む必要があります");
@@ -2521,6 +2527,8 @@ public class Translation_ja extends TranslationResourceBundle {
 			"新しいバージョンが利用可能です。セキュリティ/重要な更新は赤、バグ修正は黄色、機能更新は青です。変更を表示するにはクリックしてください。システム設定で無効化できます。");
 		m.put("Next", "次へ");
 		m.put("Next Iteration ({0})", "次のイテレーション ({0})");
+		m.put("Next changed file", "次の変更されたファイル");
+		m.put("Next changed file (J)", "次の変更されたファイル (J)");
 		m.put("Next commit", "次のコミット");
 		m.put("Next year", "来年");
 		m.put("Next {0}", "次の{0}");
@@ -2586,6 +2594,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("No fields to prompt", "プロンプトするフィールドなし");
 		m.put("No fields to remove", "削除するフィールドなし");
 		m.put("No file attachments", "ファイル添付なし");
+		m.put("No file to show diff", "差分を表示するファイルがありません");
 		m.put("No group by", "グループ化なし");
 		m.put("No groups claim returned", "返されたグループクレームなし");
 		m.put("No groups to remove from", "削除するグループがありません");
@@ -2728,6 +2737,8 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("On Behalf Of", "代理として");
 		m.put("On Branches", "ブランチ上");
 		m.put("One year", "1年");
+		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
+			"OneDevは、この鍵を自動的に生成してOpenID Connect IDトークンに署名します。アプリケーションは、その公開鍵を使用して、このOneDevインスタンスを通じてサインインしたユーザーを検証します。");
 		m.put("Online", "オンライン");
 		m.put("Only create merge commit if target branch cannot be fast-forwarded to source branch", 
 			"ターゲットブランチがソースブランチに対して高速フォワードできない場合のみマージコミットを作成");
@@ -3018,6 +3029,10 @@ public class Translation_ja extends TranslationResourceBundle {
 			"オプションで、パッケージファイルを保存するための別のディレクトリを指定してください。絶対ディレクトリでない場合、サイトディレクトリに対する相対ディレクトリと見なされます。");
 		m.put("Optionally specify services required by this job. <b class='text-warning'>NOTE:</b> Services are supported by Docker, Kubernetes, and sandbox executors", 
 			"このジョブに必要なサービスを任意で指定します。<b class='text-warning'>注意:</b> サービスはDocker、Kubernetes、およびサンドボックスエグゼキューターでサポートされています");
+		m.put("Optionally specify shell commands to run to set up the workspace. These commands will\nrun from working directory holding cloned repository files. It runs after cache and\nuser data restored and config files generated", 
+			"ワークスペースをセットアップするために実行するシェルコマンドを任意で指定できます。これらのコマンドは\nクローンされたリポジトリファイルを保持する作業ディレクトリから実行されます。キャッシュと\nユーザーデータが復元され、設定ファイルが生成された後に実行されます。");
+		m.put("Optionally specify shell commands to run to tear down the workspace. These commands will\nrun from working directory holding cloned repository files when the workspace is being\nstopped, before cache and user data are uploaded. Failure of these commands will be\nlogged without affecting the upload", 
+			"ワークスペースを終了するために実行するシェルコマンドを任意で指定できます。これらのコマンドは\nワークスペースが停止される際に、クローンされたリポジトリファイルを保持する作業ディレクトリから\n実行され、キャッシュとユーザーデータがアップロードされる前に実行されます。これらのコマンドの失敗は\nアップロードに影響を与えることなくログに記録されます。");
 		m.put("Optionally specify space-separated accessible site names. Use '*' or '?' for wildcard match. Prefix with '-' to exclude. The public site is always accessible", 
 			"オプションで、スペース区切りでアクセス可能なサイト名を指定します。ワイルドカードマッチには '*' または '?' を使用します。'-' を先頭に付けると除外されます。公開サイトは常にアクセス可能です");
 		m.put("Optionally specify space-separated branches applicable for this transition. Use '**', '*' or '?' for <a href='${docsite}/appendix/path-wildcard' target='_blank'>path wildcard match</a>. Prefix with '-' to exclude. Leave empty to match all", 
@@ -3052,7 +3067,6 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Optionally specify the minimum value allowed.", "必要に応じて許容される最小値を指定します");
 		m.put("Optionally specify the project to publish site files to. Leave empty to publish to current project", 
 			"必要に応じてサイトファイルを公開するプロジェクトを指定します。空欄の場合は現在のプロジェクトに公開されます");
-		m.put("Optionally specify user name to access remote repository", "必要に応じてリモートリポジトリにアクセスするためのユーザー名を指定します");
 		m.put("Optionally specify valid scopes of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary scope", 
 			"必要に応じて従来のコミットの有効なスコープを指定します（ENTERキーを押して値を追加）。空欄の場合は任意のスコープを許可します");
 		m.put("Optionally specify valid types of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary type", 
@@ -3299,9 +3313,12 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Prevent Deletion", "削除を防止");
 		m.put("Prevent Forced Push", "強制プッシュを防止");
 		m.put("Prevent Update", "更新を防止");
+		m.put("Prevent jobs from modifying the mounted file or directory", "ジョブがマウントされたファイルまたはディレクトリを変更するのを防ぐ");
 		m.put("Preview", "プレビュー");
 		m.put("Previous", "前へ");
 		m.put("Previous Value", "以前の値");
+		m.put("Previous changed file", "前の変更されたファイル");
+		m.put("Previous changed file (K)", "前の変更されたファイル (K)");
 		m.put("Previous commit", "以前のコミット");
 		m.put("Previous year", "前年");
 		m.put("Previous {0}", "以前の{0}");
@@ -3388,6 +3405,8 @@ public class Translation_ja extends TranslationResourceBundle {
 			"Docker buildxビルダーのイメージキャッシュを削除します。このステップはDockerまたはサンドボックスエグゼキューターが使用するビルダーのキャッシュを削除するためにdocker buildx pruneコマンドを呼び出します");
 		m.put("Public", "公開");
 		m.put("Public Key", "公開鍵");
+		m.put("Public Key JSON", "公開鍵JSON");
+		m.put("Public Key URL", "公開鍵URL");
 		m.put("Public Roles", "公開の役割");
 		m.put("Public site", "公開サイト");
 		m.put("Publish", "公開");
@@ -3508,6 +3527,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Re-run request submitted", "再実行リクエストが送信されました");
 		m.put("Re-run this build", "このビルドを再実行");
 		m.put("Read", "読み取り");
+		m.put("Read Only", "読み取り専用");
 		m.put("Read body", "本文を読み取る");
 		m.put("Readiness Check Command", "準備チェックコマンド");
 		m.put("Really want to delete this code comment?", "本当にこのコードコメントを削除しますか？");
@@ -3662,6 +3682,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Review required for deletion. Submit pull request instead", "削除にはレビューが必要です。代わりにプルリクエストを送信してください");
 		m.put("Review required for this change. Please submit pull request instead", "この変更にはレビューが必要です。代わりにプルリクエストを提出してください。");
 		m.put("Review required for this change. Submit pull request instead", "この変更にはレビューが必要です。代わりにプルリクエストを送信してください");
+		m.put("Reviewed", "レビュー済み");
 		m.put("Reviewers", "レビュアー");
 		m.put("Revision", "リビジョン");
 		m.put("Revision indexing in progress...", "リビジョンのインデックス作成中...");
@@ -3681,8 +3702,10 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Roles", "役割");
 		m.put("Root Projects", "ルートプロジェクト");
 		m.put("Roslynator Report", "Roslynator レポート");
+		m.put("Rotate Access Token", "アクセス トークンをローテーション");
 		m.put("Rotate Secret", "シークレットをローテーション");
 		m.put("Rotate the client secret and revoke all authorizations?", "クライアントシークレットをローテーションし、すべての認可を取り消しますか？");
+		m.put("Rotate this access token and invalidate its current value?", "このアクセス トークンをローテーションし、現在の値を無効にしますか？");
 		m.put("RubyGems(s)", "RubyGems(s)");
 		m.put("Ruff Report", "Ruff レポート");
 		m.put("Rule will apply if user operating the tag matches criteria specified here", "タグを操作するユーザーがここで指定された条件に一致する場合にルールが適用されます");
@@ -3904,6 +3927,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Shortcuts", "ショートカット");
 		m.put("Show / Create", "表示 / 作成");
 		m.put("Show Archived", "アーカイブを表示");
+		m.put("Show Blame", "責任追跡を表示");
 		m.put("Show Branch/Tag", "ブランチ/タグを表示");
 		m.put("Show Build Status", "ビルドステータスを表示");
 		m.put("Show Closed", "閉じたものを表示");
@@ -3939,7 +3963,6 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Show previous match", "前の一致を表示");
 		m.put("Show test cases of this test suite", "このテストスイートのテストケースを表示");
 		m.put("Show total estimated/spent time", "推定/使用時間の合計を表示");
-		m.put("Showing first {0} files as there are too many", "ファイルが多すぎるため、最初の{0}ファイルを表示しています");
 		m.put("Showing the latest {0} entries. Download the log for all entries.", "最新の {0} 件のエントリを表示しています。すべてのエントリをダウンロードするにはログをダウンロードしてください。");
 		m.put("Sign In", "サインイン");
 		m.put("Sign In To", "サインイン先");
@@ -3960,6 +3983,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Signed with an unknown GPG key ", "不明なGPGキーで署名されています");
 		m.put("Signed with an unknown ssh key", "未知のsshキーで署名されました");
 		m.put("Signer Email Addresses", "署名者のメールアドレス");
+		m.put("Signing Algorithm", "署名アルゴリズム");
 		m.put("Signing Key ID", "署名キーID");
 		m.put("Similar Issues", "類似の課題");
 		m.put("Single Sign On", "シングルサインオン");
@@ -4131,6 +4155,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Specify a secret to be used as access token to trigger job in above project", "上記のプロジェクトでジョブをトリガーするためのアクセストークンとして使用するシークレットを指定します。");
 		m.put("Specify a secret whose value is an access token with upload cache permission for above project. Note that this property is not required if upload cache to current or child project and build commit is reachable from default branch", 
 			"上記プロジェクトのキャッシュアップロード権限を持つアクセス トークンとして使用するシークレットを指定します。現在または子プロジェクトにキャッシュをアップロードし、ビルドコミットがデフォルトブランチから到達可能な場合、このプロパティは不要です");
+		m.put("Specify a valid HTTP or HTTPS homepage", "有効な HTTP または HTTPS ホームページを指定してください");
 		m.put("Specify absolute path to the config file used by kubectl to access the cluster. Leave empty to have kubectl determining cluster access information automatically", 
 			"クラスターにアクセスするために kubectl が使用する設定ファイルの絶対パスを指定します。空欄の場合、kubectl はクラスターアクセス情報を自動的に決定します");
 		m.put("Specify absolute path to the kubectl utility, for instance: <i>/usr/bin/kubectl</i>. If left empty, ${productName} will try to find the utility from system path", 
@@ -4415,10 +4440,13 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Specify timeout in seconds. It counts from the time when job starts running", "タイムアウトを秒単位で指定してください。ジョブが実行を開始した時点からカウントされます");
 		m.put("Specify title of the issue", "問題のタイトルを指定してください。");
 		m.put("Specify uid:gid to run container as", "コンテナを実行するためのuid:gidを指定してください");
+		m.put("Specify up to 20 exact redirect URIs, using HTTPS, loopback HTTP, or a native app scheme", 
+			"HTTPS、ループバック HTTP、またはネイティブアプリスキームを使用して、最大20個の正確なリダイレクトURIを指定してください");
 		m.put("Specify url of YouTrack API. For instance <tt>http://localhost:8080/api</tt>", "YouTrack APIのURLを指定してください。例: <tt>http://localhost:8080/api</tt>");
 		m.put("Specify user name of above machine for SSH authentication", "SSH認証のための上記マシンのユーザー名を指定してください。");
 		m.put("Specify user name of specified registry", "指定されたレジストリのユーザー名を指定してください。");
 		m.put("Specify user name of the registry", "レジストリのユーザー名を指定してください。");
+		m.put("Specify user name to access remote repository", "リモートリポジトリにアクセスするためのユーザー名を指定");
 		m.put("Specify user name to authenticate with", "認証に使用するユーザー名を指定してください。");
 		m.put("Specify value of the environment variable", "環境変数の値を指定してください。");
 		m.put("Specify web UI session timeout in minutes. Leave empty to never expire when browser is open. Existing sessions will not be affected after changing this value.", 
@@ -4836,6 +4864,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Toggle comments", "コメントを切り替える");
 		m.put("Toggle commits", "コミットを切り替える");
 		m.put("Toggle detail message", "詳細メッセージを切り替える");
+		m.put("Toggle file tree", "ファイルツリーを切り替え");
 		m.put("Toggle fixed width font", "固定幅フォントを切り替える");
 		m.put("Toggle full screen", "全画面表示を切り替える");
 		m.put("Toggle half screen", "ハーフスクリーンを切り替え");
@@ -4937,7 +4966,6 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Unable To Delete/Disable Right Now", "今すぐ削除/無効化できません");
 		m.put("Unable to apply change as otherwise you will not be able to manage this project", "このプロジェクトを管理できなくなるため、変更を適用できません");
 		m.put("Unable to change password as you are authenticating via external system", "外部システムを介して認証しているため、パスワードを変更できません");
-		m.put("Unable to comment", "コメントできません");
 		m.put("Unable to connect to server", "サーバーに接続できません");
 		m.put("Unable to create protected branch", "保護されたブランチを作成できません");
 		m.put("Unable to create protected tag", "保護されたタグを作成できません");
@@ -5243,6 +5271,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Whether or not to send notifications to issue watchers for this change", "この変更について課題ウォッチャーに通知を送信するかどうか");
 		m.put("Whether or not to show branch/tag column", "ブランチ/タグ列を表示するかどうか");
 		m.put("Whether or not to show duration column", "期間列を表示するかどうか");
+		m.put("Whether or not to use credentials to access remote repository", "リモートリポジトリにアクセスするために資格情報を使用するかどうか");
 		m.put("Whether or not to use user avatar from a public service", "公開サービスからユーザーアバターを使用するかどうか");
 		m.put("Whether or not use force option to overwrite changes in case ref updating cannot be fast-forwarded", 
 			"参照の更新が高速フォワードできない場合に変更を上書きするために強制オプションを使用するかどうか");
@@ -5269,6 +5298,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("Window", "ウィンドウ");
 		m.put("Window Memory", "ウィンドウメモリ");
 		m.put("Windows Batch", "Windowsバッチ");
+		m.put("With Credential", "資格情報あり");
 		m.put("With current number of users ({0}), the subscription will be active until <b>{1}</b>", 
 			"現在のユーザー数（{0}）で、サブスクリプションは<b>{1}</b>まで有効です");
 		m.put("Work In Progress", "作業中");
@@ -5359,6 +5389,7 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("backlog ", "バックログ");
 		m.put("base", "ベース");
 		m.put("before specified date", "指定された日付以前");
+		m.put("bits", "ビット");
 		m.put("branch \"{0}\" is created", "ブランチ \"{0}\" が作成されました");
 		m.put("branch is created", "ブランチが作成されました");
 		m.put("branch the build commit is merged into", "ビルドコミットがマージされるブランチ");
@@ -5589,16 +5620,21 @@ public class Translation_ja extends TranslationResourceBundle {
 		m.put("{jakarta.validation.constraints.NotEmpty.message}", "{jakarta.validation.constraints.NotEmpty.message}");
 		m.put("{jakarta.validation.constraints.NotNull.message}", "{jakarta.validation.constraints.NotNull.message}");
 		m.put("{jakarta.validation.constraints.Size.message}", "{jakarta.validation.constraints.Size.message}");
-		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
-			"アプリケーションは、このJSON Web Key Set (JWKS) エンドポイントから公開鍵を取得します。鍵が再生成されてもURLは変わりません。");
-		m.put("Copy public key URL", "公開鍵URLをコピー");
-		m.put("Key Size", "鍵サイズ");
-		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
-			"OneDevは、この鍵を自動的に生成してOpenID Connect IDトークンに署名します。アプリケーションは、その公開鍵を使用して、このOneDevインスタンスを通じてサインインしたユーザーを検証します。");
-		m.put("Public Key JSON", "公開鍵JSON");
-		m.put("Public Key URL", "公開鍵URL");
-		m.put("Signing Algorithm", "署名アルゴリズム");
-		m.put("bits", "ビット");
+		m.put("Commit of the code comment is missing", "コードコメントのコミットが欠落しています");
+		m.put("Commits missing in repository", "リポジトリにコミットが不足しています");
+		m.put("Content is identical with all whitespaces ignored", "すべての空白を無視すると内容は同一です");
+		m.put("Content is identical with leading whitespaces ignored", "先頭の空白を無視すると内容は同一です");
+		m.put("Content is identical with trailing whitespaces ignored", "末尾の空白を無視すると内容は同一です");
+		m.put("Content is identical with whitespace changes ignored", "空白の変更を無視すると内容は同一です");
+		m.put("Detected encoding changed from {0} to {1}. The decoded text is identical.", "検出されたエンコーディングが{0}から{1}に変更されました。デコードされたテキストは同一です。");
+		m.put("File bytes changed. The decoded text is identical.", "ファイルのバイトが変更されました。デコードされたテキストは同一です。");
+		m.put("File mode changed. Content is identical.", "ファイルモードが変更されました。内容は同一です。");
+		m.put("History of target branch and source branch are unrelated", "ターゲットブランチとソースブランチの履歴が関連していません");
+		m.put("Invalid selection.", "無効な選択です。");
+		m.put("Switch to “{0}” and select the lines again.", "「{0}」に切り替えて、再度行を選択してください。");
+		m.put("The selection crosses hidden lines.", "選択範囲が非表示の行をまたいでいます。");
+		m.put("The selection includes expanded lines.", "選択範囲に展開された行が含まれています。");
+		m.put("The selection starts and ends in different revisions.", "選択範囲が異なるリビジョンで開始および終了しています。");
 	}
 		
 	@Override

@@ -70,9 +70,6 @@ import io.onedev.server.OneDev;
 import io.onedev.server.oem.OemService;
 import io.onedev.server.ServerConfig;
 import io.onedev.server.SubscriptionService;
-import io.onedev.server.model.Project;
-import io.onedev.server.service.ProjectService;
-import io.onedev.server.web.page.project.setting.ProjectSettingMenu;
 import io.onedev.server.cluster.ClusterService;
 import io.onedev.server.model.Alert;
 import io.onedev.server.model.User;
@@ -106,7 +103,7 @@ import io.onedev.server.web.page.HomePage;
 import io.onedev.server.web.page.admin.aisetting.ChatPreserveDaysPage;
 import io.onedev.server.web.page.admin.aisetting.ChatPromptsPage;
 import io.onedev.server.web.page.admin.aisetting.LiteModelPage;
-import io.onedev.server.web.page.admin.aisetting.JevPage;
+import io.onedev.server.web.page.admin.aisetting.DecisionModelPage;
 import io.onedev.server.web.page.admin.alertsettings.AlertSettingPage;
 import io.onedev.server.web.page.admin.authenticator.AuthenticatorPage;
 import io.onedev.server.web.page.admin.brandingsetting.BrandingSettingPage;
@@ -380,8 +377,8 @@ public abstract class LayoutPage extends BasePage {
 					
 					aiMenuItems.add(new SidebarMenuItem.Page(null, _T("Lite Model"),
 							LiteModelPage.class, new PageParameters()));
-					aiMenuItems.add(new SidebarMenuItem.Page(null, _T("Jev"),
-							JevPage.class, new PageParameters()));
+					aiMenuItems.add(new SidebarMenuItem.Page(null, _T("Decision Model"),
+							DecisionModelPage.class, new PageParameters()));
 					
 					aiMenuItems.add(new SidebarMenuItem.Page(null, _T("Builtin Chat Prompts"),
 							ChatPromptsPage.class, new PageParameters()));
@@ -390,12 +387,6 @@ public abstract class LayoutPage extends BasePage {
 							ChatPreserveDaysPage.class, new PageParameters()));
 
 					administrationMenuItems.add(new SidebarMenuItem.SubMenu(null, _T("AI Settings"), aiMenuItems));
-					if (isSubscriptionActive()) {
-						administrationMenuItems.add(new SidebarMenuItem.SubMenu(null, _T("Project Defaults"),
-								ProjectSettingMenu.getMenuItems(OneDev.getInstance(ProjectService.class).load(Project.DEFAULT_ID))));
-					} else {
-						administrationMenuItems.add(new SidebarMenuItem.SubscriptionRequired(null, _T("Project Defaults")));
-					}
 
 					administrationMenuItems.add(new SidebarMenuItem.Page(null, _T("Branding"),
 							BrandingSettingPage.class, new PageParameters()));

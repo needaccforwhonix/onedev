@@ -147,23 +147,6 @@ public class DefaultOAuthProviderService implements OAuthProviderService, Schedu
 	@Transactional
 	@Override
 	public String saveApplication(OAuthApplication application) {
-		if (application.getOwner() == null)
-			throw new ExplicitException("Application owner is required");
-		if (application.getName() == null || application.getName().isBlank() || application.getName().length() > 255)
-			throw new ExplicitException("Application name is required (up to 255 characters)");
-		try {
-			var homepage = URI.create(application.getHomepage());
-			if (!List.of("http", "https").contains(homepage.getScheme()) || homepage.getHost() == null
-					|| homepage.getUserInfo() != null || application.getHomepage().length() > 2048)
-				throw new IllegalArgumentException();
-		} catch (IllegalArgumentException | NullPointerException e) {
-			throw new ExplicitException("Specify a valid HTTP or HTTPS homepage");
-		}
-		if (application.getRedirectUris() == null || application.getRedirectUris().length() > 16000
-				|| application.getRedirectUriList().isEmpty() || application.getRedirectUriList().size() > 20
-				|| application.getRedirectUriList().stream().anyMatch(it -> it.length() > 2048
-						|| !isValidRedirectUri(it, application.isConfidential())))
-			throw new ExplicitException("Specify up to 20 exact redirect URIs, using HTTPS, loopback HTTP, or a native app scheme");
 		boolean creating = application.isNew();
 		String secret = null;
 		if (creating) {
@@ -241,7 +224,6 @@ public class DefaultOAuthProviderService implements OAuthProviderService, Schedu
 	}
 
 	private void removeGrant(OAuthGrant grant) {
-		// Delete tokens explicitly so their removal also invalidates the access-token cache.
 		for (var token: new ArrayList<>(grant.getAccessTokens()))
 			accessTokenService.delete(token);
 		grant.getAccessTokens().clear();
@@ -346,7 +328,7 @@ public class DefaultOAuthProviderService implements OAuthProviderService, Schedu
 		List<Project> projects = new ArrayList<>();
 		for (Long projectId: new java.util.HashSet<>(projectIds)) {
 			var project = projectService.load(projectId);
-			if (Project.DEFAULT_ID.equals(projectId) || !SecurityUtils.canManageProject(subject, project))
+			if (!SecurityUtils.canManageProject(subject, project))
 				throw new UnauthorizedException("OAuth authorization owner should have permission to manage authorized project");
 			projects.add(project);
 		}
@@ -366,10 +348,11 @@ public class DefaultOAuthProviderService implements OAuthProviderService, Schedu
 		grant.setCodeHash(hash(code));
 		var token = new AccessToken();
 		token.setOwner(owner);
-		token.setName("OAuth grant " + grant.getId() + " (" + new ClientID().getValue() + ")");
+		token.setDescription("OAuth grant " + grant.getId());
 		token.setOauthGrant(grant);
 		// Not usable until the code is exchanged.
 		token.setExpireDate(new Date(0));
+		token.generate();
 		accessTokenService.createOrUpdate(token);
 		grant.getAccessTokens().add(token);
 		for (var project: projects) {
@@ -465,14 +448,14 @@ public class DefaultOAuthProviderService implements OAuthProviderService, Schedu
 			}
 		}
 		long lifetime = Math.min(ACCESS_TOKEN_SECONDS, (grant.getExpireDate().getTime() - System.currentTimeMillis()) / 1000);
-		token.setValue(new BearerAccessToken(32).getValue());
+		var value = token.generate();
 		token.setExpireDate(new Date(System.currentTimeMillis() + lifetime * 1000));
 		accessTokenService.createOrUpdate(token);
 		RefreshToken refresh = new RefreshToken(grant.getId() + "." + new RefreshToken(32).getValue());
 		grant.setRefreshTokenHash(hash(refresh.getValue()));
 		grant.setLastUsedDate(new Date());
 		dao.persist(grant);
-		var bearer = new BearerAccessToken(token.getValue(), lifetime, scope);
+		var bearer = new BearerAccessToken(value, lifetime, scope);
 		if (scope.contains("openid"))
 			return new OIDCTokenResponse(new OIDCTokens(idToken(grant), bearer, refresh));
 		return new AccessTokenResponse(new Tokens(bearer, refresh));

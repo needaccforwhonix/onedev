@@ -194,6 +194,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Absolute", "절대");
 		m.put("Absolute or relative url of the image", "이미지의 절대 또는 상대 URL");
 		m.put("Absolute or relative url of the link", "링크의 절대 또는 상대 URL");
+		m.put("Absolute path in job containers", "작업 컨테이너에서의 절대 경로");
 		m.put("Access", "접근");
 		m.put("Access Anonymously", "익명으로 접근");
 		m.put("Access Build Log", "빌드 로그 접근");
@@ -214,7 +215,6 @@ public class Translation_ko extends TranslationResourceBundle {
 			"액세스 토큰은 API 접근 및 저장소 풀/푸시를 위한 것입니다. 웹 UI에 로그인하는 데 사용할 수 없습니다");
 		m.put("Access token is intended for api access or repository pull/push. It cannot be used to sign in to web ui", 
 			"액세스 토큰은 API 접근 또는 저장소 풀/푸시를 위한 것입니다. 웹 UI에 로그인하는 데 사용할 수 없습니다");
-		m.put("Access token regenerated successfully", "액세스 토큰이 성공적으로 재생성되었습니다");
 		m.put("Access token regenerated, make sure to update the token at agent side", "액세스 토큰이 재생성되었습니다. 에이전트 측에서 토큰을 업데이트해야 합니다");
 		m.put("Accessible Sites", "접근 가능한 사이트");
 		m.put("Account Email", "계정 이메일");
@@ -423,6 +423,8 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Application Access", "애플리케이션 접근");
 		m.put("Application deleted", "애플리케이션 삭제됨");
 		m.put("Application registered", "애플리케이션 등록됨");
+		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
+			"애플리케이션은 이 JSON Web Key Set (JWKS) 엔드포인트에서 공개 키를 가져옵니다. 키가 재생성되어도 URL은 동일하게 유지됩니다.");
 		m.put("Applications with access to your account and selected projects. Open an application to review its tokens and permissions, or revoke its access.", 
 			"계정 및 선택된 프로젝트에 접근할 수 있는 애플리케이션입니다. 애플리케이션을 열어 토큰 및 권한을 검토하거나 접근 권한을 취소하세요.");
 		m.put("Apply suggested change from code comment", "코드 댓글에서 제안된 변경 사항 적용");
@@ -1020,19 +1022,24 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Copy Files with SCP", "SCP로 파일 복사");
 		m.put("Copy Markdown", "마크다운 복사");
 		m.put("Copy Selected Issues To...", "선택된 이슈를 복사하여...");
+		m.put("Copy access token", "액세스 토큰 복사");
 		m.put("Copy as Markdown", "Markdown으로 복사");
 		m.put("Copy client ID", "클라이언트 ID 복사");
 		m.put("Copy client secret", "클라이언트 비밀 복사");
 		m.put("Copy dashboard", "대시보드 복사");
 		m.put("Copy permanent link", "영구 링크 복사");
 		m.put("Copy public key", "공개 키 복사");
+		m.put("Copy public key URL", "공개 키 URL 복사");
 		m.put("Copy selected text to clipboard", "선택된 텍스트를 클립보드에 복사");
+		m.put("Copy terminal text", "터미널 텍스트 복사");
 		m.put("Copy the client secret now. It will not be shown again.", "지금 클라이언트 비밀을 복사하세요. 다시 표시되지 않습니다.");
 		m.put("Copy this executor", "이 실행기를 복사");
 		m.put("Copy this provisioner", "이 프로비저너를 복사");
 		m.put("Copy this rule", "이 규칙을 복사");
 		m.put("Copy this spec", "이 사양을 복사");
 		m.put("Copy to clipboard", "클립보드에 복사");
+		m.put("Copy your access token now. It will not be shown again.", "지금 액세스 토큰을 복사하세요. 다시는 표시되지 않습니다.");
+		m.put("Could not copy to clipboard", "클립보드에 복사할 수 없습니다");
 		m.put("Count", "개수");
 		m.put("Coverage Statistics", "커버리지 통계");
 		m.put("Covered", "커버됨");
@@ -1117,11 +1124,6 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Current Iteration", "현재 반복");
 		m.put("Current Value", "현재 값");
 		m.put("Current avatar", "현재 아바타");
-		m.put("Current context is different from the context when this comment is added, click to show the comment context", 
-			"현재 컨텍스트가 이 댓글이 추가된 컨텍스트와 다릅니다. 댓글 컨텍스트를 보려면 클릭하세요");
-		m.put("Current context is different from the context when this reply is added, click to show the reply context", 
-			"현재 컨텍스트가 이 답글이 추가된 컨텍스트와 다릅니다. 답글 컨텍스트를 보려면 클릭하세요");
-		m.put("Current context is different from this action, click to show the comment context", "현재 컨텍스트가 이 작업과 다릅니다. 댓글 컨텍스트를 보려면 클릭하세요");
 		m.put("Current platform", "현재 플랫폼");
 		m.put("Current project", "현재 프로젝트");
 		m.put("Current step index / total number of steps", "현재 단계 인덱스 / 총 단계 수");
@@ -1262,7 +1264,6 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Description too long", "설명이 너무 깁니다");
 		m.put("Destination Path", "대상 경로");
 		m.put("Destinations", "대상");
-		m.put("Diff is too large to be displayed.", "차이가 너무 커서 표시할 수 없습니다.");
 		m.put("Diff options", "차이 옵션");
 		m.put("Digest", "다이제스트");
 		m.put("Digest invalid", "다이제스트가 유효하지 않음");
@@ -1386,6 +1387,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Download log", "로그를 다운로드하세요.");
 		m.put("Download patch", "패치 다운로드");
 		m.put("Download tag archive", "태그 아카이브를 다운로드하세요.");
+		m.put("Download this patch?", "이 패치를 다운로드하시겠습니까?");
 		m.put("Drop files here or click to upload", "파일을 이곳에 드롭하거나 클릭하여 업로드하세요");
 		m.put("Dry Run", "드라이 런");
 		m.put("Due Date", "마감일");
@@ -1659,6 +1661,8 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("File name", "파일 이름");
 		m.put("File name patterns such as *.java, *.c", "파일 이름 패턴 예: *.java, *.c");
 		m.put("File not found", "파일을 찾을 수 없음");
+		m.put("File or directory on the server/agent filesystem. Keep the source, any symlink targets, and their parent directories under administrator control. If the server/agent runs in Docker, bind mount it into the server/agent first and specify the path visible inside it", 
+			"서버/에이전트 파일 시스템의 파일 또는 디렉터리. 소스, 심볼릭 링크 대상 및 상위 디렉터리를 관리자 제어 하에 유지하십시오. 서버/에이전트가 Docker에서 실행되는 경우, 먼저 서버/에이전트에 바인드 마운트하고 내부에서 보이는 경로를 지정하십시오");
 		m.put("Files", "파일들");
 		m.put("Files to Be Indexed", "인덱싱할 파일들");
 		m.put("Filter", "필터");
@@ -2014,6 +2018,8 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Inherit from parent", "상위에서 상속");
 		m.put("Inherited", "상속됨");
 		m.put("Initialization", "초기화");
+		m.put("Inline comments and thread updates don't email watchers. To notify them, post a comment on the pull request, approve it, or request changes", 
+			"인라인 댓글과 스레드 업데이트는 관찰자에게 이메일을 보내지 않습니다. 그들에게 알리려면 풀 리퀘스트에 댓글을 게시하거나, 승인하거나, 변경을 요청하세요");
 		m.put("Input Spec", "입력 사양");
 		m.put("Input URL", "입력 URL");
 		m.put("Input allowed CORS origin, hit ENTER to add", "허용된 CORS 원본 입력, ENTER를 눌러 추가");
@@ -2036,7 +2042,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Interpreter", "인터프리터");
 		m.put("Invalid GPG signature", "유효하지 않은 GPG 서명");
 		m.put("Invalid PCRE syntax", "잘못된 PCRE 구문");
-		m.put("Invalid access token: {0}", "잘못된 액세스 토큰: {0}");
+		m.put("Invalid access token", "유효하지 않은 액세스 토큰");
 		m.put("Invalid build number: {0}", "잘못된 빌드 번호: {0}");
 		m.put("Invalid credentials", "잘못된 자격 증명");
 		m.put("Invalid date range, expecting \"yyyy-MM-dd to yyyy-MM-dd\"", "잘못된 날짜 범위, \"yyyy-MM-dd to yyyy-MM-dd\" 형식이어야 합니다");
@@ -2047,7 +2053,6 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Invalid pack ID: {0}", "잘못된 패키지 ID: {0}");
 		m.put("Invalid pull request number: {0}", "잘못된 풀 리퀘스트 번호: {0}");
 		m.put("Invalid request path", "잘못된 요청 경로");
-		m.put("Invalid selection, click for details", "잘못된 선택, 세부 정보 확인 클릭");
 		m.put("Invalid ssh signature", "유효하지 않은 ssh 서명");
 		m.put("Invalid state response", "잘못된 상태 응답");
 		m.put("Invalid state. Please make sure you are visiting ${productName} using server url specified in system setting", 
@@ -2228,6 +2233,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Key Fingerprint", "키 지문");
 		m.put("Key ID", "키 ID");
 		m.put("Key Secret", "키 비밀");
+		m.put("Key Size", "키 크기");
 		m.put("Key Type", "키 유형");
 		m.put("Keys", "키");
 		m.put("Kubectl Config File", "Kubectl 구성 파일");
@@ -2443,6 +2449,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Most probably there are import errors in the <a wicket:id=\"buildSpec\">build spec</a>", 
 			"<a wicket:id=\"buildSpec\">빌드 스펙</a>에 가져오기 오류가 있을 가능성이 높습니다");
 		m.put("Mount Docker Sock", "Docker Sock 마운트");
+		m.put("Mount this path read-only at the specified container target", "이 경로를 지정된 컨테이너 대상에 읽기 전용으로 마운트합니다");
 		m.put("Move", "이동");
 		m.put("Move All Queried Issues To...", "모든 조회된 이슈를 이동...");
 		m.put("Move All Queried Projects To...", "모든 조회된 프로젝트를 이동...");
@@ -2467,7 +2474,6 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Name Of Empty Value", "빈 값의 이름");
 		m.put("Name On the Other Side", "다른 쪽의 이름");
 		m.put("Name Prefix", "이름 접두사");
-		m.put("Name already used by another access token of the owner", "소유자의 다른 액세스 토큰에서 이미 사용된 이름");
 		m.put("Name already used by another link", "다른 링크에서 이미 사용된 이름");
 		m.put("Name and name on the other side should be different", "이름과 다른 쪽의 이름은 달라야 합니다");
 		m.put("Name containing spaces or starting with dash needs to be quoted", "공백이 포함되거나 대시로 시작하는 이름은 인용이 필요합니다");
@@ -2521,6 +2527,8 @@ public class Translation_ko extends TranslationResourceBundle {
 			"새 버전이 사용 가능합니다. 보안/중요 업데이트는 빨간색, 버그 수정은 노란색, 기능 업데이트는 파란색으로 표시됩니다. 변경 사항을 보려면 클릭하세요. 시스템 설정에서 비활성화할 수 있습니다.");
 		m.put("Next", "다음");
 		m.put("Next Iteration ({0})", "다음 반복 ({0})");
+		m.put("Next changed file", "다음 변경된 파일");
+		m.put("Next changed file (J)", "다음 변경된 파일 (J)");
 		m.put("Next commit", "다음 커밋");
 		m.put("Next year", "내년");
 		m.put("Next {0}", "다음 {0}");
@@ -2586,6 +2594,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("No fields to prompt", "프롬프트할 필드 없음");
 		m.put("No fields to remove", "제거할 필드 없음");
 		m.put("No file attachments", "파일 첨부 없음");
+		m.put("No file to show diff", "비교할 파일이 없습니다");
 		m.put("No group by", "그룹화 없음");
 		m.put("No groups claim returned", "반환된 그룹 클레임 없음");
 		m.put("No groups to remove from", "제거할 그룹이 없습니다");
@@ -2728,6 +2737,8 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("On Behalf Of", "대신하여");
 		m.put("On Branches", "브랜치에서");
 		m.put("One year", "1년");
+		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
+			"OneDev는 OpenID Connect ID 토큰에 서명하기 위해 이 키를 자동으로 생성합니다. 애플리케이션은 이 OneDev 인스턴스를 통해 사용자가 로그인했는지 확인하기 위해 공개 키를 사용합니다.");
 		m.put("Online", "온라인");
 		m.put("Only create merge commit if target branch cannot be fast-forwarded to source branch", 
 			"대상 브랜치를 소스 브랜치로 빠르게 병합할 수 없는 경우에만 병합 커밋 생성");
@@ -3018,6 +3029,10 @@ public class Translation_ko extends TranslationResourceBundle {
 			"선택적으로 패키지 파일을 저장할 별도의 디렉터리를 지정하세요. 절대 디렉터리가 아닌 경우 사이트 디렉터리에 상대적으로 간주됩니다.");
 		m.put("Optionally specify services required by this job. <b class='text-warning'>NOTE:</b> Services are supported by Docker, Kubernetes, and sandbox executors", 
 			"이 작업에 필요한 서비스를 선택적으로 지정합니다. <b class='text-warning'>참고:</b> 서비스는 Docker, Kubernetes 및 샌드박스 실행기에서 지원됩니다.");
+		m.put("Optionally specify shell commands to run to set up the workspace. These commands will\nrun from working directory holding cloned repository files. It runs after cache and\nuser data restored and config files generated", 
+			"워크스페이스를 설정하기 위해 실행할 셸 명령을 선택적으로 지정할 수 있습니다. 이러한 명령은\n클론된 저장소 파일을 보유한 작업 디렉토리에서 실행됩니다. 이는 캐시와\n사용자 데이터가 복원되고 구성 파일이 생성된 후에 실행됩니다.");
+		m.put("Optionally specify shell commands to run to tear down the workspace. These commands will\nrun from working directory holding cloned repository files when the workspace is being\nstopped, before cache and user data are uploaded. Failure of these commands will be\nlogged without affecting the upload", 
+			"워크스페이스를 종료하기 위해 실행할 셸 명령을 선택적으로 지정할 수 있습니다. 이러한 명령은\n워크스페이스가 중지될 때 클론된 저장소 파일을 보유한 작업 디렉토리에서 실행되며,\n캐시와 사용자 데이터가 업로드되기 전에 실행됩니다. 이러한 명령의 실패는\n업로드에 영향을 주지 않고 기록됩니다.");
 		m.put("Optionally specify space-separated accessible site names. Use '*' or '?' for wildcard match. Prefix with '-' to exclude. The public site is always accessible", 
 			"선택적으로 공백으로 구분된 접근 가능한 사이트 이름을 지정합니다. '*' 또는 '?'를 사용하여 와일드카드 매칭을 할 수 있습니다. '-'로 시작하면 제외됩니다. 공용 사이트는 항상 접근 가능합니다");
 		m.put("Optionally specify space-separated branches applicable for this transition. Use '**', '*' or '?' for <a href='${docsite}/appendix/path-wildcard' target='_blank'>path wildcard match</a>. Prefix with '-' to exclude. Leave empty to match all", 
@@ -3052,7 +3067,6 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Optionally specify the minimum value allowed.", "선택적으로 허용되는 최소 값을 지정하십시오.");
 		m.put("Optionally specify the project to publish site files to. Leave empty to publish to current project", 
 			"선택적으로 사이트 파일을 게시할 프로젝트를 지정하십시오. 현재 프로젝트에 게시하려면 비워두십시오.");
-		m.put("Optionally specify user name to access remote repository", "선택적으로 원격 저장소에 접근할 사용자 이름을 지정하십시오.");
 		m.put("Optionally specify valid scopes of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary scope", 
 			"선택적으로 유효한 컨벤션 커밋 범위를 지정하십시오 (값을 추가하려면 ENTER를 누르십시오). 비워두면 임의의 범위를 허용합니다.");
 		m.put("Optionally specify valid types of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary type", 
@@ -3299,9 +3313,12 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Prevent Deletion", "삭제를 방지");
 		m.put("Prevent Forced Push", "강제 푸시를 방지");
 		m.put("Prevent Update", "업데이트를 방지");
+		m.put("Prevent jobs from modifying the mounted file or directory", "작업이 마운트된 파일 또는 디렉터리를 수정하지 못하도록 방지합니다");
 		m.put("Preview", "미리보기");
 		m.put("Previous", "이전");
 		m.put("Previous Value", "이전 값");
+		m.put("Previous changed file", "이전 변경된 파일");
+		m.put("Previous changed file (K)", "이전 변경된 파일 (K)");
 		m.put("Previous commit", "이전 커밋");
 		m.put("Previous year", "작년");
 		m.put("Previous {0}", "이전 {0}");
@@ -3388,6 +3405,8 @@ public class Translation_ko extends TranslationResourceBundle {
 			"도커 buildx 빌더의 이미지 캐시를 정리합니다. 이 단계는 Docker 또는 샌드박스 실행기가 사용하는 빌더의 캐시를 제거하기 위해 docker buildx prune 명령을 호출합니다.");
 		m.put("Public", "공개");
 		m.put("Public Key", "공개 키");
+		m.put("Public Key JSON", "공개 키 JSON");
+		m.put("Public Key URL", "공개 키 URL");
 		m.put("Public Roles", "공개 역할");
 		m.put("Public site", "공용 사이트");
 		m.put("Publish", "게시");
@@ -3508,6 +3527,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Re-run request submitted", "다시 실행 요청 제출됨");
 		m.put("Re-run this build", "이 빌드 다시 실행");
 		m.put("Read", "읽기");
+		m.put("Read Only", "읽기 전용");
 		m.put("Read body", "본문 읽기");
 		m.put("Readiness Check Command", "준비 상태 확인 명령");
 		m.put("Really want to delete this code comment?", "정말로 이 코드 댓글을 삭제하시겠습니까?");
@@ -3662,6 +3682,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Review required for deletion. Submit pull request instead", "삭제를 위해 리뷰가 필요합니다. 대신 풀 리퀘스트를 제출하십시오");
 		m.put("Review required for this change. Please submit pull request instead", "이 변경 사항에는 검토가 필요합니다. 대신 풀 리퀘스트를 제출하세요.");
 		m.put("Review required for this change. Submit pull request instead", "이 변경을 위해 리뷰가 필요합니다. 대신 풀 리퀘스트를 제출하십시오");
+		m.put("Reviewed", "검토 완료");
 		m.put("Reviewers", "리뷰어");
 		m.put("Revision", "개정");
 		m.put("Revision indexing in progress...", "개정 색인 생성 중...");
@@ -3681,8 +3702,10 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Roles", "역할");
 		m.put("Root Projects", "루트 프로젝트");
 		m.put("Roslynator Report", "Roslynator 보고서");
+		m.put("Rotate Access Token", "액세스 토큰 회전");
 		m.put("Rotate Secret", "비밀 교체");
 		m.put("Rotate the client secret and revoke all authorizations?", "클라이언트 비밀을 교체하고 모든 권한을 취소하시겠습니까?");
+		m.put("Rotate this access token and invalidate its current value?", "이 액세스 토큰을 회전하고 현재 값을 무효화하시겠습니까?");
 		m.put("RubyGems(s)", "RubyGems(s)");
 		m.put("Ruff Report", "Ruff 보고서");
 		m.put("Rule will apply if user operating the tag matches criteria specified here", "태그를 운영하는 사용자가 여기에서 지정된 기준과 일치하는 경우 규칙이 적용됩니다");
@@ -3904,6 +3927,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Shortcuts", "바로가기");
 		m.put("Show / Create", "보기 / 생성");
 		m.put("Show Archived", "보관된 항목 보기");
+		m.put("Show Blame", "Blame 보기");
 		m.put("Show Branch/Tag", "브랜치/태그 보기");
 		m.put("Show Build Status", "빌드 상태 보기");
 		m.put("Show Closed", "닫힌 항목 보기");
@@ -3939,7 +3963,6 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Show previous match", "이전 일치 항목 보기");
 		m.put("Show test cases of this test suite", "이 테스트 스위트의 테스트 케이스 보기");
 		m.put("Show total estimated/spent time", "총 예상/소요 시간 보기");
-		m.put("Showing first {0} files as there are too many", "파일이 너무 많아 처음 {0}개 파일만 표시합니다");
 		m.put("Showing the latest {0} entries. Download the log for all entries.", "최신 {0}개의 항목을 표시 중입니다. 모든 항목을 보려면 로그를 다운로드하세요.");
 		m.put("Sign In", "로그인");
 		m.put("Sign In To", "로그인하기");
@@ -3960,6 +3983,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Signed with an unknown GPG key ", "알 수 없는 GPG 키로 서명됨");
 		m.put("Signed with an unknown ssh key", "알 수 없는 ssh 키로 서명됨");
 		m.put("Signer Email Addresses", "서명자 이메일 주소");
+		m.put("Signing Algorithm", "서명 알고리즘");
 		m.put("Signing Key ID", "서명 키 ID");
 		m.put("Similar Issues", "유사한 이슈");
 		m.put("Single Sign On", "싱글 사인온");
@@ -4131,6 +4155,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Specify a secret to be used as access token to trigger job in above project", "위 프로젝트에서 작업을 트리거하기 위한 액세스 토큰으로 사용할 비밀을 지정하세요.");
 		m.put("Specify a secret whose value is an access token with upload cache permission for above project. Note that this property is not required if upload cache to current or child project and build commit is reachable from default branch", 
 			"위 프로젝트에 대한 캐시 업로드 권한이 있는 액세스 토큰 값을 가진 비밀을 지정합니다. 현재 또는 하위 프로젝트로 캐시를 업로드하고 기본 브랜치에서 빌드 커밋에 접근할 수 있는 경우 이 속성이 필요하지 않습니다");
+		m.put("Specify a valid HTTP or HTTPS homepage", "유효한 HTTP 또는 HTTPS 홈페이지를 지정하세요.");
 		m.put("Specify absolute path to the config file used by kubectl to access the cluster. Leave empty to have kubectl determining cluster access information automatically", 
 			"클러스터에 접근하기 위해 kubectl이 사용하는 구성 파일의 절대 경로를 지정합니다. 비워두면 kubectl이 클러스터 접근 정보를 자동으로 결정합니다");
 		m.put("Specify absolute path to the kubectl utility, for instance: <i>/usr/bin/kubectl</i>. If left empty, ${productName} will try to find the utility from system path", 
@@ -4415,10 +4440,13 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Specify timeout in seconds. It counts from the time when job starts running", "초 단위로 타임아웃을 지정하세요. 작업이 실행되기 시작한 시점부터 계산됩니다");
 		m.put("Specify title of the issue", "이슈 제목을 지정하십시오.");
 		m.put("Specify uid:gid to run container as", "컨테이너를 실행할 uid:gid 지정");
+		m.put("Specify up to 20 exact redirect URIs, using HTTPS, loopback HTTP, or a native app scheme", 
+			"HTTPS, 루프백 HTTP, 또는 네이티브 앱 스키마를 사용하여 최대 20개의 정확한 리디렉션 URI를 지정하세요.");
 		m.put("Specify url of YouTrack API. For instance <tt>http://localhost:8080/api</tt>", "YouTrack API의 URL을 지정하십시오. 예를 들어 <tt>http://localhost:8080/api</tt>.");
 		m.put("Specify user name of above machine for SSH authentication", "SSH 인증을 위한 위 머신의 사용자 이름을 지정하십시오.");
 		m.put("Specify user name of specified registry", "지정된 레지스트리의 사용자 이름을 지정하십시오.");
 		m.put("Specify user name of the registry", "레지스트리의 사용자 이름을 지정하십시오.");
+		m.put("Specify user name to access remote repository", "원격 저장소에 접근하기 위한 사용자 이름을 지정하십시오");
 		m.put("Specify user name to authenticate with", "인증에 사용할 사용자 이름을 지정하십시오.");
 		m.put("Specify value of the environment variable", "환경 변수의 값을 지정하십시오.");
 		m.put("Specify web UI session timeout in minutes. Leave empty to never expire when browser is open. Existing sessions will not be affected after changing this value.", 
@@ -4836,6 +4864,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Toggle comments", "댓글 토글");
 		m.put("Toggle commits", "커밋 토글");
 		m.put("Toggle detail message", "상세 메시지 토글");
+		m.put("Toggle file tree", "파일 트리 전환");
 		m.put("Toggle fixed width font", "고정 폭 글꼴 토글");
 		m.put("Toggle full screen", "전체 화면 토글");
 		m.put("Toggle half screen", "반 화면 전환");
@@ -4937,7 +4966,6 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Unable To Delete/Disable Right Now", "지금 삭제/비활성화할 수 없습니다");
 		m.put("Unable to apply change as otherwise you will not be able to manage this project", "이 변경을 적용할 수 없습니다. 그렇지 않으면 이 프로젝트를 관리할 수 없게 됩니다");
 		m.put("Unable to change password as you are authenticating via external system", "외부 시스템을 통해 인증 중이므로 비밀번호를 변경할 수 없습니다");
-		m.put("Unable to comment", "댓글을 작성할 수 없습니다");
 		m.put("Unable to connect to server", "서버에 연결할 수 없습니다");
 		m.put("Unable to create protected branch", "보호된 브랜치를 생성할 수 없습니다");
 		m.put("Unable to create protected tag", "보호된 태그를 생성할 수 없습니다");
@@ -5243,6 +5271,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Whether or not to send notifications to issue watchers for this change", "이 변경 사항에 대해 문제 관찰자에게 알림을 보낼지 여부");
 		m.put("Whether or not to show branch/tag column", "브랜치/태그 열을 표시할지 여부");
 		m.put("Whether or not to show duration column", "지속 시간 열을 표시할지 여부");
+		m.put("Whether or not to use credentials to access remote repository", "원격 저장소에 접근하기 위해 자격 증명을 사용할지 여부");
 		m.put("Whether or not to use user avatar from a public service", "공개 서비스에서 사용자 아바타를 사용할지 여부");
 		m.put("Whether or not use force option to overwrite changes in case ref updating cannot be fast-forwarded", 
 			"참조 업데이트가 빠르게 진행될 수 없는 경우 변경 사항을 덮어쓰도록 강제 옵션을 사용할지 여부");
@@ -5269,6 +5298,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("Window", "창");
 		m.put("Window Memory", "창 메모리");
 		m.put("Windows Batch", "Windows 배치");
+		m.put("With Credential", "자격 증명 사용");
 		m.put("With current number of users ({0}), the subscription will be active until <b>{1}</b>", 
 			"현재 사용자 수 ({0})로 구독은 <b>{1}</b>까지 활성화됩니다");
 		m.put("Work In Progress", "작업 진행 중");
@@ -5359,6 +5389,7 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("backlog ", "백로그");
 		m.put("base", "기본");
 		m.put("before specified date", "지정된 날짜 이전");
+		m.put("bits", "비트");
 		m.put("branch \"{0}\" is created", "브랜치 \"{0}\"가 생성되었습니다.");
 		m.put("branch is created", "브랜치가 생성되었습니다.");
 		m.put("branch the build commit is merged into", "빌드 커밋이 병합된 브랜치");
@@ -5589,16 +5620,21 @@ public class Translation_ko extends TranslationResourceBundle {
 		m.put("{jakarta.validation.constraints.NotEmpty.message}", "{jakarta.validation.constraints.NotEmpty.message}");
 		m.put("{jakarta.validation.constraints.NotNull.message}", "{jakarta.validation.constraints.NotNull.message}");
 		m.put("{jakarta.validation.constraints.Size.message}", "{jakarta.validation.constraints.Size.message}");
-		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
-			"애플리케이션은 이 JSON Web Key Set (JWKS) 엔드포인트에서 공개 키를 가져옵니다. 키가 재생성되어도 URL은 동일하게 유지됩니다.");
-		m.put("Copy public key URL", "공개 키 URL 복사");
-		m.put("Key Size", "키 크기");
-		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
-			"OneDev는 OpenID Connect ID 토큰에 서명하기 위해 이 키를 자동으로 생성합니다. 애플리케이션은 이 OneDev 인스턴스를 통해 사용자가 로그인했는지 확인하기 위해 공개 키를 사용합니다.");
-		m.put("Public Key JSON", "공개 키 JSON");
-		m.put("Public Key URL", "공개 키 URL");
-		m.put("Signing Algorithm", "서명 알고리즘");
-		m.put("bits", "비트");
+		m.put("Commit of the code comment is missing", "코드 주석의 커밋이 누락되었습니다");
+		m.put("Commits missing in repository", "저장소에 커밋이 누락되었습니다");
+		m.put("Content is identical with all whitespaces ignored", "모든 공백을 무시하면 내용이 동일합니다");
+		m.put("Content is identical with leading whitespaces ignored", "앞쪽 공백을 무시하면 내용이 동일합니다");
+		m.put("Content is identical with trailing whitespaces ignored", "뒤쪽 공백을 무시하면 내용이 동일합니다");
+		m.put("Content is identical with whitespace changes ignored", "공백 변경을 무시하면 내용이 동일합니다");
+		m.put("Detected encoding changed from {0} to {1}. The decoded text is identical.", "인코딩이 {0}에서 {1}(으)로 변경되었습니다. 디코딩된 텍스트는 동일합니다.");
+		m.put("File bytes changed. The decoded text is identical.", "파일 바이트가 변경되었습니다. 디코딩된 텍스트는 동일합니다.");
+		m.put("File mode changed. Content is identical.", "파일 모드가 변경되었습니다. 내용은 동일합니다.");
+		m.put("History of target branch and source branch are unrelated", "대상 브랜치와 소스 브랜치의 기록이 관련이 없습니다");
+		m.put("Invalid selection.", "잘못된 선택입니다.");
+		m.put("Switch to “{0}” and select the lines again.", "“{0}”으로 전환한 후 다시 줄을 선택하세요.");
+		m.put("The selection crosses hidden lines.", "선택 영역이 숨겨진 줄을 가로지릅니다.");
+		m.put("The selection includes expanded lines.", "선택 영역에 확장된 줄이 포함되어 있습니다.");
+		m.put("The selection starts and ends in different revisions.", "선택 영역이 서로 다른 리비전에 시작하고 끝납니다.");
 	}
 		
 	@Override

@@ -36,10 +36,9 @@ onedev.server.blobTextDiff = {
 	},
 	onDomReady: function(containerId, symbolTooltipId, oldRev, newRev, oldPath, newPath, 
 						 callback, blameMessageCallback, markRange, openComment, 
-						 annotationInfo, commentContainerId, translations, symbolContext, docsite, canComment) {
+						 annotationInfo, translations, symbolContext, canComment) {
 		onedev.server.blobTextDiff.translations = translations;
 		var $container = $("#" + containerId);
-		$container.data("commentContainerId", commentContainerId);
 		$container.data("callback", callback);
 		$container.data("canComment", canComment);
 		$container.data("oldPath", oldPath);
@@ -72,11 +71,7 @@ onedev.server.blobTextDiff = {
 			$rows.children("td.content.left").toggleClass("noselect", !leftSide);
 		});
 		const $codeRows = this.getCodeRows($container);
-		$codeRows.children("td.content").mouseover($container.data("onMouseOverContent")).click(function() {
-			$(".blob-text-diff>table.text-diff>tbody>tr.code>td.content.active").removeClass("active");
-			$(this).addClass("active");
-			callback("setActive");
-		});
+		$codeRows.children("td.content").mouseover($container.data("onMouseOverContent"));
 
 		this.initBlameTooltip(containerId, $codeRows.children("td.blame").children("a.hash"));
 		
@@ -360,23 +355,21 @@ onedev.server.blobTextDiff = {
 	    		return "close";
 			}
 
-			position = onedev.server.mouseState.position;			
+			const position = onedev.server.mouseState.position;
 
-			function showInvalidSelection() {
-				var $content = $("<div></div>");
-				$content.append(`<a class='invalid'><svg class='icon'><use xlink:href='${onedev.server.icons}#warning'/></svg> ${onedev.server.blobTextDiff.translations["invalid-selection"]}</a>`);
-				$content.children("a").attr("href", docsite + "/appendix/diff-selection").attr("target", "_blank");
+			function showInvalidSelection(reason) {
 				return {
-					position: position, 
-					content: $content
-				}
+					position,
+					content: onedev.server.blobTextDiff.renderSelectionWarning(reason)
+				};
 			}
 
-			if ($startTr.hasClass("expanded") || $endTr.hasClass("expanded") 
-					|| $startTr.nextAll("tr.expander, tr.expanded").filter($endTr.prevAll("tr.expander, tr.expanded")).length != 0
-					|| $startTr.prevAll("tr.expander, tr.expanded").filter($endTr.nextAll("tr.expander, tr.expanded")).length != 0) {  
-				return showInvalidSelection();
-			}
+			const contextRows = "tr.expander, tr.expanded";
+			const $contextRowsBetween = $startTr.nextAll(contextRows).filter($endTr.prevAll(contextRows));
+			if ($contextRowsBetween.hasClass("expander"))
+				return showInvalidSelection("selection-crosses-hidden-lines");
+			if ($startTr.hasClass("expanded") || $endTr.hasClass("expanded") || $contextRowsBetween.hasClass("expanded"))
+				return showInvalidSelection("selection-includes-expanded-lines");
 			
 			/*
 			 * cursor.line represents line number of selection and cursor.ch represents 
@@ -425,11 +418,11 @@ onedev.server.blobTextDiff = {
     					}
     				}
     			}
-    			if ($nodeTd.hasClass("left")) {
-    				newLine = newCh = undefined;
-    			} else if ($nodeTd.hasClass("right")) {
-    				oldLine = oldCh = undefined;
-    			}
+				if ($nodeTd.hasClass("left")) {
+					newLine = newCh = undefined;
+				} else if ($nodeTd.hasClass("right")) {
+					oldLine = oldCh = undefined;
+				}
 				return {
 					oldLine: oldLine,
 					oldCh: oldCh,
@@ -441,15 +434,15 @@ onedev.server.blobTextDiff = {
     		var startCursor = getCursor($start, startOffset);
     		var endCursor = getCursor($end, endOffset);
 
-    		if (startCursor.newLine && endCursor.newLine) {
-	    		callback("openSelectionPopover", Math.round(position.left), Math.round(position.top), false, 
-	    				startCursor.newLine-1, startCursor.newCh, endCursor.newLine-1, endCursor.newCh);
-    		} else if (startCursor.oldLine && endCursor.oldLine) {
-	    		callback("openSelectionPopover", Math.round(position.left), Math.round(position.top), true, 
-	    				startCursor.oldLine-1, startCursor.oldCh, endCursor.oldLine-1, endCursor.oldCh);
-    		} else {
-				return showInvalidSelection();
-    		}			
+			if (startCursor.newLine && endCursor.newLine) {
+				callback("openSelectionPopover", Math.round(position.left), Math.round(position.top), false,
+					startCursor.newLine - 1, startCursor.newCh, endCursor.newLine - 1, endCursor.newCh);
+			} else if (startCursor.oldLine && endCursor.oldLine) {
+				callback("openSelectionPopover", Math.round(position.left), Math.round(position.top), true,
+					startCursor.oldLine - 1, startCursor.oldCh, endCursor.oldLine - 1, endCursor.oldCh);
+			} else {
+				return showInvalidSelection("selection-spans-revisions");
+			}
 		});
 		
 		let oldCoverages = annotationInfo.oldAnnotations.coverages;
@@ -578,13 +571,17 @@ onedev.server.blobTextDiff = {
 			return $tooltip;
 		}, alignment);
 	},
-	openSelectionPopover: function(containerId, position, markRange, markUrl, markedText, loggedIn) {
+	renderSelectionWarning: function(reason) {
+		const $warning = $(`<span class='invalid'><svg class='icon mr-1'><use xlink:href='${onedev.server.icons}#warning'/></svg></span>`);
+		return $warning.append(document.createTextNode(` ${this.translations["invalid-selection"]} ${this.translations[reason]}`));
+	},
+	openSelectionPopover: function(containerId, position, markRange, markUrl, markedText, whitespaceMismatch, loggedIn) {
 		var $container = $("#" + containerId);
-		
-		if (!markUrl) {
-			$content = $(`<div><span class='invalid'><svg class='icon mr-1'><use xlink:href='${onedev.server.icons}#warning'/></svg> ${onedev.server.blobTextDiff.translations["unable-to-comment"]}</span></div>`);
+		var $content;
+		if (whitespaceMismatch) {
+			$content = this.renderSelectionWarning("whitespace-selection-hint");
 		} else {
-			var $content = $(`<div><a class='permanent'><svg class='icon mr-1'><use xlink:href='${onedev.server.icons}#link'/></svg> ${onedev.server.blobTextDiff.translations["perma-link"]}</a>`);
+			$content = $(`<div><a class='permanent'><svg class='icon mr-1'><use xlink:href='${onedev.server.icons}#link'/></svg> ${onedev.server.blobTextDiff.translations["perma-link"]}</a>`);
 			$content.children("a.permanent").attr("href", markUrl);
 			$content.append(`<a class='copy-marked'><svg class='icon mr-1'><use xlink:href='${onedev.server.icons}#copy'/></svg> ${onedev.server.blobTextDiff.translations["copy-to-clipboard"]}</a>`);
 			var clipboard = new ClipboardJS(".copy-marked", {
@@ -627,8 +624,8 @@ onedev.server.blobTextDiff = {
 		});
 	},
 	confirmUnsavedChanges: function($container) {
-		return $("#"+$container.data("commentContainerId")).find("form.dirty").length == 0 
-				|| confirm(onedev.server.blobTextDiff.translations["unsaved-changes-prompt"]); 
+		return $container.find("form.dirty").length == 0
+			|| confirm(onedev.server.blobTextDiff.translations["unsaved-changes-prompt"]);
 	},
 	expand: function(containerId, blockIndex, expandedHtml) {
 		var $container = $("#" + containerId);
@@ -986,16 +983,15 @@ onedev.server.blobTextDiff = {
 		return leftSide ? $numbers.last() : $numbers.first();
 	},
 	highlightCommentTrigger: function($container) {
-		$container.find(".comment-trigger").removeClass("active");
+		$container.find(".comment-indicator, .comment-trigger").removeClass("active");
 		var openComment = $container.data("openComment");
 		if (openComment) {
 			var line = parseInt(openComment.range.fromRow);
 			var $indicator = onedev.server.blobTextDiff.getLineNumTd($container, openComment.range.leftSide, line).children(".comment-indicator");
 			if ($indicator.length != 0) {
 				var comments = $indicator.data("comments");
-				if (comments.length == 1) {
-					$indicator.addClass("active");
-				} else {
+				$indicator.addClass("active");
+				if (comments.length != 1) {
 					var oldOrNew = openComment.range.leftSide?"old":"new";
 					$container.find("." + oldOrNew + ".comment-popover[data-line='" + line + "'] a").each(function() {
 						var comment = comments[$(this).index()];			        						

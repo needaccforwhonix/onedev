@@ -1,9 +1,7 @@
 package io.onedev.server.security.permission;
 
 import io.onedev.server.model.Project;
-import io.onedev.server.util.facade.UserFacade;
 import org.apache.shiro.authz.Permission;
-import org.jetbrains.annotations.Nullable;
 
 public class ProjectPermission implements BasePermission {
 
@@ -33,15 +31,10 @@ public class ProjectPermission implements BasePermission {
 	public boolean implies(Permission p) {
 		if (p instanceof ProjectPermission) {
 			ProjectPermission projectPermission = (ProjectPermission) p;
-			return project.isSelfOrSettingsAncestorOf(projectPermission.project)
+			return project.isSelfOrAncestorOf(projectPermission.project)
 					&& privilege.implies(projectPermission.privilege);
 		} else {
 			return false;
 		}
-	}
-
-	@Override
-	public boolean isApplicable(@Nullable UserFacade user) {
-		return privilege.isApplicable(user);
 	}
 }

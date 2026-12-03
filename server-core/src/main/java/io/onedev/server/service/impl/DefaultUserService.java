@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
@@ -34,7 +35,6 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 
 import io.onedev.server.OneDev;
-import io.onedev.server.SubscriptionService;
 import io.onedev.server.persistence.dao.Restrictions;
 import org.hibernate.query.Query;
 import org.slf4j.Logger;
@@ -69,6 +69,7 @@ import io.onedev.server.model.AbstractEntity;
 import io.onedev.server.model.EmailAddress;
 import io.onedev.server.model.Project;
 import io.onedev.server.model.User;
+import io.onedev.server.model.support.TwoFactorAuthentication;
 import io.onedev.server.model.support.code.BranchProtection;
 import io.onedev.server.model.support.code.TagProtection;
 import io.onedev.server.persistence.IdService;
@@ -189,10 +190,7 @@ public class DefaultUserService extends BaseEntityService<User> implements UserS
     	dao.persist(user);
 
     	if (oldName != null && !oldName.equals(user.getName())) {
-			var projects = new ArrayList<>(projectService.query());
-			if (OneDev.getInstance(SubscriptionService.class).isSubscriptionActive())
-				projects.add(projectService.load(Project.DEFAULT_ID));
-			for (Project project: projects) {
+			for (Project project: projectService.query()) {
 				try {
 					for (BranchProtection protection : project.getBranchProtections())
 						protection.onRenameUser(oldName, user.getName());
@@ -211,6 +209,28 @@ public class DefaultUserService extends BaseEntityService<User> implements UserS
     	}
     }
     
+	@Transactional
+	@Override
+	public boolean enrollTwoFactorAuthentication(User user, TwoFactorAuthentication factor) {
+		getSession().refresh(user, LockModeType.PESSIMISTIC_WRITE);
+		if (user.getTwoFactorAuthentication() != null)
+			return false;
+		user.setTwoFactorAuthentication(factor);
+		update(user, null);
+		return true;
+	}
+
+	@Transactional
+	@Override
+	public boolean consumeRecoveryCode(User user, String code) {
+		getSession().refresh(user, LockModeType.PESSIMISTIC_WRITE);
+		var factor = user.getTwoFactorAuthentication();
+		if (factor == null || !factor.getScratchCodes().remove(code))
+			return false;
+		update(user, null);
+		return true;
+	}
+
 	@Transactional
     @Override
     public void create(User user) {
@@ -358,10 +378,7 @@ public class DefaultUserService extends BaseEntityService<User> implements UserS
 
 	private void checkUsage(User user) {
     	Usage usage = new Usage();
-		var projects = new ArrayList<>(projectService.query());
-		if (OneDev.getInstance(SubscriptionService.class).isSubscriptionActive())
-			projects.add(projectService.load(Project.DEFAULT_ID));
-		for (Project project: projects) {
+		for (Project project: projectService.query()) {
 			try {
 				Usage usageInProject = new Usage();
 				for (BranchProtection protection : project.getBranchProtections())

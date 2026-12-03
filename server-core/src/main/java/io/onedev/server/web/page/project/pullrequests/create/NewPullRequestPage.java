@@ -18,7 +18,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.LinkedHashMap;
+
 
 import jakarta.inject.Inject;
 
@@ -73,12 +74,9 @@ import io.onedev.server.codequality.CoverageStatus;
 import io.onedev.server.codequality.ProblemReport;
 import io.onedev.server.exception.ExceptionUtils;
 import io.onedev.server.git.GitUtils;
-import io.onedev.server.git.service.GitService;
 import io.onedev.server.git.service.RefFacade;
 import io.onedev.server.model.Build;
 import io.onedev.server.model.CodeComment;
-import io.onedev.server.model.CodeCommentReply;
-import io.onedev.server.model.CodeCommentStatusChange;
 import io.onedev.server.model.Project;
 import io.onedev.server.model.PullRequest;
 import io.onedev.server.model.PullRequest.Status;
@@ -87,8 +85,6 @@ import io.onedev.server.model.PullRequestLabel;
 import io.onedev.server.model.PullRequestReview;
 import io.onedev.server.model.PullRequestUpdate;
 import io.onedev.server.model.User;
-import io.onedev.server.model.support.CompareContext;
-import io.onedev.server.model.support.Mark;
 import io.onedev.server.model.support.pullrequest.MergePreview;
 import io.onedev.server.model.support.pullrequest.MergeStrategy;
 import io.onedev.server.persistence.dao.Dao;
@@ -130,6 +126,7 @@ import io.onedev.server.web.page.project.pullrequests.ProjectPullRequestsPage;
 import io.onedev.server.web.page.project.pullrequests.detail.PullRequestDetailPage;
 import io.onedev.server.web.page.project.pullrequests.detail.activities.PullRequestActivitiesPage;
 import io.onedev.server.web.page.security.LoginPage;
+import io.onedev.server.web.util.DiffPlanarRange;
 import io.onedev.server.web.util.TextUtils;
 import io.onedev.server.web.util.editbean.LabelsBean;
 
@@ -140,6 +137,8 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	private static final String TABS_ID = "tabs";
 	
 	private static final String TAB_PANEL_ID = "tabPanel";
+
+	private static final String PARAM_BLAME = "blame";
 	
 	@Inject
 	private SettingService settingService;
@@ -152,9 +151,6 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 
 	@Inject
 	private PullRequestService pullRequestService;
-
-	@Inject
-	private GitService gitService;
 
 	@Inject
 	private Dao dao;
@@ -173,6 +169,10 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	private ProjectAndBranch source;
 	
 	private final IModel<PullRequest> requestModel;
+
+	private String preparationError;
+
+	private String draftTargetHead;
 	
 	private final IModel<Collection<CodeComment>> commentsModel = 
 			new LoadableDetachableModel<Collection<CodeComment>>() {
@@ -180,20 +180,22 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 		@Override
 		protected Collection<CodeComment> load() {
 			return codeCommentService.query(projectModel.getObject(), 
-					getPullRequest().getBaseCommit(), source.getObjectId());
+					getPullRequest().getMergeBase(), source.getObjectId());
 		}
 		
 	};
 	
 	private Long commentId;
 	
-	private Mark mark;
+	private DiffPlanarRange mark;
+
+	private String blobPath;
+
+	private boolean blame;
 	
 	private String pathFilter;
 	
-	private String blameFile;
-	
-	private WhitespaceOption whitespaceOption = WhitespaceOption.IGNORE_TRAILING;
+	private WhitespaceOption whitespaceOption;
 	
 	private Component assignToMeLink;
 	
@@ -209,6 +211,13 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			params.set("source", source.toString());
 		else
 			params.set("source", source.getProjectId());
+		return params;
+	}
+
+	private PageParameters paramsForComparison(ProjectAndBranch target, ProjectAndBranch source) {
+		PageParameters params = paramsOf(getProject(), target, source);
+		if (blame)
+			params.set(PARAM_BLAME, true);
 		return params;
 	}
 
@@ -236,6 +245,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 		if (currentUser == null)
 			throw new RestartResponseAtInterceptPageException(LoginPage.class);
 
+		blame = params.get(PARAM_BLAME).toBoolean(false);
 		String targetParam = params.get("target").toString();
 		String sourceParam = params.get("source").toString();
 		String suggestedSourceBranch = null;
@@ -265,88 +275,133 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			source = new ProjectAndBranch(getProject(), suggestedSourceBranch);
 		}
 
-		AtomicReference<PullRequest> pullRequestRef = new AtomicReference<>(null);
-		PullRequest prevRequest = pullRequestService.findOpen(target, source);
-		if (prevRequest != null) 
-			pullRequestRef.set(prevRequest);
-		else if (target.getBranch() != null && source.getBranch() != null) 
-			pullRequestRef.set(pullRequestService.findEffective(target, source));
-		
-		if (pullRequestRef.get() == null) {
-			ObjectId baseCommitId;
-			if (target.getBranch() != null && source.getBranch() != null) {
-				baseCommitId = gitService.getMergeBase(
-						target.getProject(), target.getObjectId(), 
-						source.getProject(), source.getObjectId());
-			} else {
-				baseCommitId = null;
+		requestModel = new DraftModel();
+		requestModel.setObject(getInitialRequest(currentUser));
+	}
+
+	@Nullable
+	private PullRequest getInitialRequest(User submitter) {
+		if (target.getBranch() == null || source.getBranch() == null)
+			return null;
+
+		var request = new PullRequest();
+		request.setTarget(target);
+		request.setSource(source);
+		request.setSubmitter(submitter);
+		request.setWorkInProgress(request.getSourceBranchSemantic().isWorkInProgress());
+		try {
+			pullRequestService.prepareDraft(request);
+		} catch (ExplicitException e) {
+			var existing = pullRequestService.findEffective(target, source);
+			if (existing != null)
+				return existing;
+			if (request.getUpdates().isEmpty()) {
+				preparationError = e.getMessage();
+				return null;
 			}
-			if (baseCommitId != null) {
-				PullRequest request = new PullRequest();
-				pullRequestRef.set(request);
-				request.setTarget(target);
-				request.setSource(source);
-				request.setSubmitter(currentUser);
-				request.setWorkInProgress(request.getSourceBranchSemantic().isWorkInProgress());
-				
-				request.setBaseCommitHash(baseCommitId.name());
-				if (request.getBaseCommitHash().equals(source.getObjectName())) 
-					request.setStatus(Status.MERGED);
-	
-				PullRequestUpdate update = new PullRequestUpdate();
-				request.getUpdates().add(update);
-				request.setUpdates(request.getUpdates());
-				update.setRequest(request);
-				update.setHeadCommitHash(source.getObjectName());
-				update.setTargetHeadCommitHash(request.getTarget().getObjectName());
-
-				var commits = update.getCommits();
-				if (commits.size() == 1) {
-					var commit = commits.get(0);
-					request.setTitle(request.generateTitleFromSingleCommit(commit));
-					request.setDescription(request.generateDescriptionFromSingleCommit(commit));
-				} else if (settingService.getAiSetting().getLiteModelSetting() == null) {
-					request.setTitle(request.generateTitleFromBranch());
-				}
-
-				pullRequestService.checkReviews(request, false);
-
-				for (var assignee: target.getProject().findDefaultPullRequestAssignees()) {
-					PullRequestAssignment assignment = new PullRequestAssignment();
-					assignment.setRequest(request);
-					assignment.setUser(assignee);
-					request.getAssignments().add(assignment);
-				}
-				
-				request.setMergeStrategy(target.getProject().findDefaultPullRequestMergeStrategy());
-			}
-			
-			requestModel = new LoadableDetachableModel<>() {
-
-				@Override
-				protected PullRequest load() {
-					if (pullRequestRef.get() != null) {
-						pullRequestRef.get().setTarget(target);
-						pullRequestRef.get().setSource(source);
-						pullRequestRef.get().setSubmitter(SecurityUtils.getAuthUser());
-					}
-					return pullRequestRef.get();
-				}
-
-			};
-		} else {
-			Long requestId = pullRequestRef.get().getId();
-			requestModel = new LoadableDetachableModel<>() {
-
-				@Override
-				protected PullRequest load() {
-					return pullRequestService.load(requestId);
-				}
-
-			};
+			var mergeBase = request.getMergeBase(false);
+			if (mergeBase == null)
+				return null;
+			if (mergeBase.equals(request.getLatestUpdate().getHeadCommitId()))
+				request.setStatus(Status.MERGED);
+			else
+				preparationError = e.getMessage();
+			return request;
 		}
-		requestModel.setObject(pullRequestRef.get());
-		
+
+		draftTargetHead = target.getObjectName();
+		var commits = request.getLatestUpdate().getCommits();
+		if (commits.size() == 1) {
+			var commit = commits.get(0);
+			request.setTitle(request.generateTitleFromSingleCommit(commit));
+			request.setDescription(request.generateDescriptionFromSingleCommit(commit));
+		} else if (settingService.getAiSetting().getLiteModelSetting() == null) {
+			request.setTitle(request.generateTitleFromBranch());
+		}
+		return request;
+	}
+
+	// Only scalar draft selections survive a Wicket request. Resolve users and
+	// projects in the session handling the next Ajax callback or form submission.
+	private class DraftModel extends LoadableDetachableModel<PullRequest> {
+		private Long requestId;
+		private String head;
+		private String uuid;
+		private boolean prepared;
+		private String checkError;
+		private String title;
+		private String description;
+		private Status status;
+		private boolean workInProgress;
+		private MergeStrategy strategy;
+		private MergePreview preview;
+		private final Map<Long, PullRequestReview.Status> reviewers = new LinkedHashMap<>();
+		private final List<Long> assignees = new ArrayList<>();
+
+		@Override
+		protected void onDetach() {
+			var request = getObject();
+			if (request != null) {
+				requestId = request.getId();
+				if (request.isNew()) {
+					head = request.getLatestUpdate().getHeadCommitHash();
+					uuid = request.getUUID();
+					prepared = request.isDraftPrepared();
+					checkError = request.getCheckError();
+					title = request.getTitle();
+					description = request.getDescription();
+					status = request.getStatus();
+					workInProgress = request.isWorkInProgress();
+					strategy = request.getMergeStrategy();
+					preview = request.getMergePreview();
+					reviewers.clear();
+					for (var review : request.getReviews())
+						reviewers.put(review.getUser().getId(), review.getStatus());
+					assignees.clear();
+					for (var assignment : request.getAssignments())
+						assignees.add(assignment.getUser().getId());
+				}
+			}
+		}
+
+		@Override
+		protected PullRequest load() {
+			if (requestId != null)
+				return pullRequestService.load(requestId);
+			if (head == null)
+				return null;
+			var request = new PullRequest();
+			request.setSource(source);
+			request.setTarget(target);
+			request.setSubmitter(SecurityUtils.getAuthUser());
+			request.setUUID(uuid);
+			request.setTitle(title);
+			request.setDescription(description);
+			request.setStatus(status);
+			request.setWorkInProgress(workInProgress);
+			request.setMergeStrategy(strategy);
+			request.setMergePreview(preview);
+			request.setDraftPrepared(prepared);
+			request.setCheckError(checkError);
+			var update = new PullRequestUpdate();
+			update.setRequest(request);
+			update.setHeadCommitHash(head);
+			request.getUpdates().add(update);
+			reviewers.forEach((id, reviewStatus) -> {
+				var review = new PullRequestReview();
+				review.setUser(dao.load(User.class, id));
+				review.setStatus(reviewStatus);
+				review.setRequest(request);
+				request.getReviews().add(review);
+			});
+			for (var id : assignees) {
+				var assignment = new PullRequestAssignment();
+				assignment.setUser(dao.load(User.class, id));
+				assignment.setRequest(request);
+				request.getAssignments().add(assignment);
+			}
+			return request;
+		}
 	}
 	
 	private PullRequest getPullRequest() {
@@ -361,7 +416,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 
 			@Override
 			protected void onSelect(AjaxRequestTarget target, Project project, String branch) {
-				PageParameters params = paramsOf(getProject(), new ProjectAndBranch(project, branch), source); 
+				PageParameters params = paramsForComparison(new ProjectAndBranch(project, branch), source);
 				
 				/*
 				 * Use below code instead of calling setResponsePage() to make sure the dropdown is 
@@ -391,7 +446,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 
 			@Override
 			protected void onSelect(AjaxRequestTarget target, Project project, String branch) {
-				PageParameters params = paramsOf(getProject(), NewPullRequestPage.this.target,
+				PageParameters params = paramsForComparison(NewPullRequestPage.this.target,
 						new ProjectAndBranch(project, branch)); 
 				
 				// Refer to comments in target branch picker for not using setResponsePage 
@@ -417,8 +472,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 
 			@Override
 			public void onClick() {
-				PageParameters params = paramsOf(getProject(), source, target); 
-				setResponsePage(NewPullRequestPage.class, params);
+				setResponsePage(NewPullRequestPage.class, paramsForComparison(source, target));
 			}
 			
 		}.add(AttributeAppender.append("data-tippy-content", Model.of(_T("Swap")))));
@@ -427,15 +481,18 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 		PullRequest request = getPullRequest();
 		if (target.getBranch() == null || source.getBranch() == null) 
 			fragment = newBranchNotSpecifiedFrag();
-		else if (request == null) 
-			fragment = newUnrelatedHistoryFrag();
-		else if (request.getId() != null && (request.isOpen() || !request.isMergedIntoTarget())) 
+		else if (request != null && request.getId() != null && (request.isOpen() || !request.isMergedIntoTarget()))
 			fragment = newEffectiveFrag();
-		else if (request.getSource().equals(request.getTarget())) 
+		else if (source.equals(target))
 			fragment = newSameBranchFrag();
-		else if (request.isMerged()) 
+		else if (preparationError != null) {
+			fragment = new Fragment("status", "preparationErrorFrag", this);
+			fragment.add(new Label("message", preparationError));
+		} else if (request == null)
+			fragment = newUnrelatedHistoryFrag();
+		else if (request.isMerged())
 			fragment = newAcceptedFrag();
-		else 
+		else
 			fragment = newCanSendFrag();
 		add(fragment);
 
@@ -498,7 +555,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			protected CommitQuery getBaseQuery() {
 				PullRequest request = NewPullRequestPage.this.getPullRequest();
 				List<Revision> revisions = new ArrayList<>();
-				revisions.add(new Revision(COMMIT, request.getBaseCommitHash(), true));
+				revisions.add(new Revision(COMMIT, request.getMergeBase().name(), true));
 				revisions.add(new Revision(COMMIT, request.getLatestUpdate().getHeadCommitHash(), false));
 				return new CommitQuery(Lists.newArrayList(new RevisionCriteria(revisions)));
 			}
@@ -511,6 +568,10 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 		}.setOutputMarkupId(true);
 	}
 	
+	private RevisionDiffPanel getRevisionDiff() {
+		return (RevisionDiffPanel) get(TAB_PANEL_ID);
+	}
+
 	private RevisionDiffPanel newRevisionDiffPanel() {
 		PullRequest request = getPullRequest();
 		
@@ -526,20 +587,20 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			
 		};
 		
-		IModel<String> blameModel = new IModel<String>() {
+		IModel<Boolean> blameModel = new IModel<>() {
 
 			@Override
 			public void detach() {
 			}
 
 			@Override
-			public String getObject() {
-				return blameFile;
+			public Boolean getObject() {
+				return blame;
 			}
 
 			@Override
-			public void setObject(String object) {
-				blameFile = object;
+			public void setObject(Boolean blame) {
+				NewPullRequestPage.this.blame = blame;
 			}
 			
 		};
@@ -557,6 +618,9 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			@Override
 			public void setObject(String object) {
 				pathFilter = object;
+				commentId = null;
+				blobPath = null;
+				mark = null;
 			}
 			
 		};
@@ -568,7 +632,13 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 
 			@Override
 			public WhitespaceOption getObject() {
-				return whitespaceOption;
+				if (whitespaceOption != null) {
+					return whitespaceOption;
+				} else if (getOpenComment() != null) {
+					return getOpenComment().getCompareContext().getWhitespaceOption();
+				} else {
+					return null;
+				}
 			}
 
 			@Override
@@ -584,8 +654,36 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 		 * later. Also it is guaranteed to be resolved to the same commit has as we've cached
 		 * it above when loading the project  
 		 */
-		RevisionDiffPanel diffPanel = new RevisionDiffPanel(TAB_PANEL_ID, request.getBaseCommitHash(), 
-				source.getRevision(), pathFilterModel, whitespaceOptionModel, blameModel, this) {
+		RevisionDiffPanel diffPanel = new RevisionDiffPanel(TAB_PANEL_ID, request.getMergeBase().name(),
+				source.getRevision(), blobPath, mark, pathFilterModel, whitespaceOptionModel, blameModel, this) {
+
+			@Override
+			protected void onChangeSelected(AjaxRequestTarget target, String blobPath) {
+				NewPullRequestPage.this.blobPath = blobPath;
+				commentId = null;
+				mark = null;
+			}
+
+			@Override
+			protected void onMark(AjaxRequestTarget target, String blobPath, DiffPlanarRange mark) {
+				NewPullRequestPage.this.blobPath = blobPath;
+				NewPullRequestPage.this.mark = mark;
+			}
+
+			@Override
+			protected String getMarkUrl(String blobPath, DiffPlanarRange mark) {
+				RevisionComparePage.State state = new RevisionComparePage.State();
+				state.blobPath = blobPath;
+				state.mark = mark;
+				state.blame = blame;
+				state.leftSide = new ProjectAndBranch(source.getProject(), getPullRequest().getMergeBase().name());
+				state.rightSide = new ProjectAndBranch(source.getProject(), getPullRequest().getLatestUpdate().getHeadCommitHash());
+				state.pathFilter = pathFilter;
+				state.tabPanel = RevisionComparePage.TabPanel.FILE_CHANGES;
+				state.whitespaceOption = whitespaceOption;
+				state.compareWithMergeBase = false;
+				return urlFor(RevisionComparePage.class, RevisionComparePage.paramsOf(source.getProject(), state)).toString();
+			}
 
 			@Override
 			protected Project getProject() {
@@ -598,13 +696,6 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 				setVisible(!NewPullRequestPage.this.getPullRequest().isMerged());
 			}
 
-			@Override
-			protected boolean isContextDifferent(CompareContext compareContext) {
-				var request = NewPullRequestPage.this.getPullRequest();
-				return !compareContext.getOldCommitHash().equals(request.getBaseCommitHash())
-						|| !compareContext.getNewCommitHash().equals(request.getLatestUpdate().getHeadCommitHash());
-			}
-			
 		};
 		diffPanel.setOutputMarkupId(true);
 		return diffPanel;
@@ -673,7 +764,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			public void onClick() {
 				setResponsePage(
 						NewPullRequestPage.class, 
-						paramsOf(getProject(), getPullRequest().getSource(), getPullRequest().getTarget()));
+						paramsForComparison(getPullRequest().getSource(), getPullRequest().getTarget()));
 			}
 			
 		});
@@ -762,29 +853,21 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			public void onSubmit() {
 				super.onSubmit();
 				
-				ProjectAndBranch target = getPullRequest().getTarget();
-				ProjectAndBranch source = getPullRequest().getSource();
-				if (!target.getObjectName().equals(getPullRequest().getTarget().getObjectName()) 
-						|| !source.getObjectName().equals(getPullRequest().getSource().getObjectName())) {
+				var request = getPullRequest();
+				if (!target.getObjectName().equals(draftTargetHead)
+						|| !source.getObjectName().equals(request.getLatestUpdate().getHeadCommitHash())) {
 					getSession().warn(_T("Either target branch or source branch has new commits just now, please re-check."));
-					setResponsePage(NewPullRequestPage.class, paramsOf(getProject(), target, source));
+					setResponsePage(NewPullRequestPage.class, paramsForComparison(target, source));
 				} else {
-					getPullRequest().setSource(source);
-					getPullRequest().setTarget(target);
 					for (var label: labelsBean.getLabels()) {
 						PullRequestLabel requestLabel = new PullRequestLabel();
 						requestLabel.setSpec(labelSpecService.find(label));
-						requestLabel.setRequest(getPullRequest());
-						getPullRequest().getLabels().add(requestLabel);
+						requestLabel.setRequest(request);
+						request.getLabels().add(requestLabel);
 					}
-					for (PullRequestReview review: getPullRequest().getReviews())
-						review.setUser(dao.load(User.class, review.getUser().getId()));
-					for (PullRequestAssignment assignment: getPullRequest().getAssignments())
-						assignment.setUser(dao.load(User.class, assignment.getUser().getId()));
+					pullRequestService.open(request);
 					
-					pullRequestService.open(getPullRequest());
-					
-					setResponsePage(PullRequestActivitiesPage.class, PullRequestActivitiesPage.paramsOf(getPullRequest()));
+					setResponsePage(PullRequestActivitiesPage.class, PullRequestActivitiesPage.paramsOf(request));
 				}			
 				
 			}
@@ -1015,16 +1098,10 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 			@Override
 			public Component getLazyLoadComponent(String componentId) {
 				PullRequest request = getPullRequest();
-				MergePreview mergePreview = new MergePreview();
-				mergePreview.setTargetHeadCommitHash(request.getTarget().getObjectName());
-				mergePreview.setHeadCommitHash(request.getLatestUpdate().getHeadCommitHash());
-				mergePreview.setMergeStrategy(request.getMergeStrategy());
-				ObjectId merged = mergePreview.getMergeStrategy().merge(request, "Pull request merge preview");
-				if (merged != null)
-					mergePreview.setMergeCommitHash(merged.name());
+				var mergePreview = MergePreview.calculate(request, "Pull request merge preview");
 				request.setMergePreview(mergePreview);
-				
-				if (merged != null) {
+
+				if (mergePreview.getMergeCommitHash() != null) {
 					String html = String.format("<svg class='icon mt-n1 mr-1'><use xlink:href='%s'/></svg> ", SpriteImage.getVersionedHref("tick-circle-o")) 
 							+ _T("Able to merge without conflicts");
 					Component result = new Label(componentId, html);
@@ -1073,34 +1150,6 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	}
 
 	@Override
-	public Mark getMark() {
-		return mark;
-	}
-
-	@Override
-	public String getMarkUrl(Mark mark) {
-		RevisionComparePage.State state = new RevisionComparePage.State();
-		state.mark = mark;
-		state.leftSide = new ProjectAndBranch(source.getProject(), getPullRequest().getBaseCommitHash());
-		state.rightSide = new ProjectAndBranch(source.getProject(), getPullRequest().getLatestUpdate().getHeadCommitHash());
-		state.pathFilter = pathFilter;
-		state.tabPanel = RevisionComparePage.TabPanel.FILE_CHANGES;
-		state.whitespaceOption = whitespaceOption;
-		state.compareWithMergeBase = false;
-		return urlFor(RevisionComparePage.class, RevisionComparePage.paramsOf(source.getProject(), state)).toString();
-	}
-
-	@Override
-	public void onMark(AjaxRequestTarget target, Mark mark) {
-		this.mark = mark;
-	}
-
-	@Override
-	public void onUnmark(AjaxRequestTarget target) {
-		this.mark = null;
-	}
-	
-	@Override
 	public CodeComment getOpenComment() {
 		if (commentId != null)
 			return codeCommentService.load(commentId);
@@ -1112,7 +1161,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	public Map<CodeComment, PlanarRange> getOldComments(String blobPath) {
 		Map<CodeComment, PlanarRange> oldComments = new HashMap<>();
 		for (CodeComment comment: commentsModel.getObject()) {
-			if (comment.getMark().getCommitHash().equals(getPullRequest().getBaseCommitHash())
+			if (comment.getMark().getCommitId().equals(getPullRequest().getMergeBase())
 					&& comment.getMark().getPath().equals(blobPath)) {
 				oldComments.put(comment, comment.getMark().getRange());
 			}
@@ -1124,7 +1173,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	public Map<CodeComment, PlanarRange> getNewComments(String blobPath) {
 		Map<CodeComment, PlanarRange> newComments = new HashMap<>();
 		for (CodeComment comment: commentsModel.getObject()) {
-			if (comment.getMark().getCommitHash().equals(source.getObjectName())
+			if (comment.getMark().getCommitId().equals(source.getObjectId())
 					&& comment.getMark().getPath().equals(blobPath)) {
 				newComments.put(comment, comment.getMark().getRange());
 			}
@@ -1135,8 +1184,8 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	@Override
 	public Collection<CodeProblem> getOldProblems(String blobPath) {
 		Set<CodeProblem> problems = new HashSet<>();
-		ObjectId baseCommitId = ObjectId.fromString(getPullRequest().getBaseCommitHash());
-		for (Build build: target.getProject().getBuilds(baseCommitId)) {
+		ObjectId mergeBase = getPullRequest().getMergeBase();
+		for (Build build: target.getProject().getBuilds(mergeBase)) {
 			problems.addAll(ProblemReport.getCodeProblems(build, blobPath, null));
 		}
 		return problems;
@@ -1154,8 +1203,8 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	@Override
 	public Map<Integer, CoverageStatus> getOldCoverages(String blobPath) {
 		Map<Integer, CoverageStatus> coverages = new HashMap<>();
-		ObjectId baseCommitId = ObjectId.fromString(getPullRequest().getBaseCommitHash());
-		for (Build build: target.getProject().getBuilds(baseCommitId)) {
+		ObjectId mergeBase = getPullRequest().getMergeBase();
+		for (Build build: target.getProject().getBuilds(mergeBase)) {
 			CoverageStats.getLineCoverages(build, blobPath, null).forEach((key, value) -> {
 				coverages.merge(key, value, (v1, v2) -> v1.mergeWith(v2));
 			});
@@ -1175,44 +1224,24 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 	}
 	
 	@Override
-	public void onAddComment(AjaxRequestTarget target, Mark mark) {
+	public void onAddComment(AjaxRequestTarget target) {
 		this.commentId = null;
-		this.mark = mark;
+		this.mark = null;
 	}
 
 	@Override
 	public void onCommentOpened(AjaxRequestTarget target, CodeComment comment) {
 		commentId = comment.getId();
-		mark = comment.getMark();
+		blobPath = null;
+		mark = null;
 	}
 
 	@Override
-	public void onCommentClosed(AjaxRequestTarget target) {
+	public void onCommentClosed(AjaxRequestTarget target, String blobPath) {
+		this.blobPath = blobPath;
 		commentId = null;
-		mark = null;
 	}
-	
-	@Override
-	public void onSaveComment(CodeComment comment) {
-		if (comment.isNew())
-			codeCommentService.create(comment);
-		else
-			codeCommentService.update(comment);
-	}
-	
-	@Override
-	public void onSaveCommentReply(CodeCommentReply reply) {
-		if (reply.isNew())
-			codeCommentReplyService.create(reply);
-		else
-			codeCommentReplyService.update(reply);
-	}
-	
-	@Override
-	public void onSaveCommentStatusChange(CodeCommentStatusChange change, String note) {
-		codeCommentStatusChangeService.create(change, note);
-	}
-	
+
 	@Override
 	protected boolean isPermitted() {
 		return SecurityUtils.canWorkOnProject(target.getProject())
@@ -1238,7 +1267,7 @@ public class NewPullRequestPage extends ProjectPage implements RevisionAnnotatio
 		var tools = super.getChatTools();
 		if (!getPullRequest().isMerged()) {
 			var projectId = getProject().getId();
-			var oldCommitId = ObjectId.fromString(getPullRequest().getBaseCommitHash());
+			var oldCommitId = getPullRequest().getMergeBase();
 			var newCommitId = ObjectId.fromString(getPullRequest().getLatestUpdate().getHeadCommitHash());
 			tools.addAll(wrapForChat(getDiffTools(projectId, oldCommitId, newCommitId, null)));
 		}

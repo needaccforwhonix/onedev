@@ -271,11 +271,6 @@ public class DefaultJobService implements JobService, Runnable, CodePullAuthoriz
 	private Build doSubmit(User user, Project project, ObjectId commitId, String jobName,
 						   Map<String, List<String>> paramMap, String refName, 
 						   @Nullable PullRequest request, @Nullable Issue issue, String reason) {
-		if (request != null) {
-			request.setBuildCommitHash(commitId.name());
-			dao.persist(request);
-		}
-		
 		Build build = new Build();
 		build.setProject(project);
 		build.setCommitHash(commitId.name());
@@ -1382,14 +1377,19 @@ public class DefaultJobService implements JobService, Runnable, CodePullAuthoriz
 		Build.push(build);
 		try {
 			JobVariableInterpolator interpolator = new JobVariableInterpolator(build, build.getParamCombination());
-			if (build.getJob() != null) {
-				for (PostBuildAction action : build.getJob().getPostBuildActions()) {
-					action = interpolator.interpolateProperties(action);
-					if (ActionCondition.parse(build.getJob(), action.getCondition()).matches(build))
-						action.execute(build);
-				}
-			} else {
+			var job = build.getJob();
+			if (job == null)
 				throw new ExplicitException("Job not found");
+			for (PostBuildAction action : job.getPostBuildActions()) {
+				try {
+					var interpolatedAction = interpolator.interpolateProperties(action);
+					if (ActionCondition.parse(job, interpolatedAction.getCondition()).matches(build))
+						interpolatedAction.execute(build);
+				} catch (Throwable e) {
+					String message = String.format("Error processing post build action (project: %s, commit: %s, job: %s, action: %s)",
+							build.getProject().getPath(), build.getCommitHash(), build.getJobName(), action.getDescription());
+					logException(message, e);
+				}
 			}
 		} catch (Throwable e) {
 			String message = String.format("Error processing post build actions (project: %s, commit: %s, job: %s)",
@@ -1595,7 +1595,7 @@ public class DefaultJobService implements JobService, Runnable, CodePullAuthoriz
 	
 	private Collection<String> getActiveJobTokens() {
 		var activeJobTokens = new HashSet<String>();
-		for (var value: clusterService.runOnAllServers(jobContexts::keySet).values()) {
+		for (var value: clusterService.runOnAllServers(() -> new HashSet<>(jobContexts.keySet())).values()) {
 			activeJobTokens.addAll(value);
 		}
 		return activeJobTokens;

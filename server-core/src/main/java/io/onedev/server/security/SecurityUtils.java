@@ -6,8 +6,8 @@ import static java.util.stream.Collectors.toSet;
 import io.onedev.server.SubscriptionService;
 import io.onedev.server.web.util.WikiUtils;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -63,6 +63,7 @@ import io.onedev.server.security.permission.AccessSites;
 import io.onedev.server.security.permission.AccessTimeTracking;
 import io.onedev.server.security.permission.BasePermission;
 import io.onedev.server.security.permission.ConfidentialIssuePermission;
+import io.onedev.server.security.permission.ConfidentialIssuesPermission;
 import io.onedev.server.security.permission.CreateChildren;
 import io.onedev.server.security.permission.CreateRootProjects;
 import io.onedev.server.security.permission.CreateWorkspaces;
@@ -85,6 +86,7 @@ import io.onedev.server.security.permission.RunJob;
 import io.onedev.server.security.permission.ScheduleIssues;
 import io.onedev.server.security.permission.SystemAdministration;
 import io.onedev.server.security.permission.UploadCache;
+import io.onedev.server.security.permission.UserAdministration;
 import io.onedev.server.security.permission.WriteCode;
 import io.onedev.server.security.permission.WritePack;
 import io.onedev.server.service.AccessTokenService;
@@ -98,6 +100,8 @@ import io.onedev.server.util.facade.UserCache;
 import io.onedev.server.util.facade.UserFacade;
 
 public class SecurityUtils extends org.apache.shiro.SecurityUtils {
+
+	private static final String AUTHENTICATED_ACCESS_TOKEN = SecurityUtils.class.getName() + ".accessToken";
 
 	public static final String AUTHENTICATION_FAILED_MESSAGE = "Invalid account or incorrect credentials";
 
@@ -219,6 +223,23 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 	public static User getUser() {
 		return getUser(getSubject());
 	}
+
+	static boolean requiresUser(Permission permission) {
+		if (permission instanceof ProjectPermission projectPermission)
+			return requiresUser(projectPermission.getPrivilege());
+		if (permission instanceof JobPermission jobPermission)
+			return requiresUser(jobPermission.getPrivilege());
+		if (permission instanceof Group group)
+			return group.isAdministrator() || group.isCreateRootProjects() || !group.getAuthorizations().isEmpty();
+		// Every role contains the issue field editing permission.
+		return permission instanceof BasePermission basePermission && basePermission.isWrite()
+				|| permission instanceof Role
+				|| permission instanceof MaintainProject
+				|| permission instanceof SystemAdministration
+				|| permission instanceof UserAdministration
+				|| permission instanceof CreateRootProjects
+				|| permission instanceof ConfidentialIssuesPermission;
+	}
 	
 	public static String asAccessTokenPrincipal(Long accessTokenId) {
 		return "a:" + accessTokenId;
@@ -241,19 +262,23 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 			return null;
 	}
 	
+	public static void bindAccessToken(HttpServletRequest request, AccessToken token, String value) {
+		var subject = token.asSubject();
+		// Git LFS and the container registry can forward a scoped credential from the same request.
+		if (getAccessTokenId((String) subject.getPrincipal()) != null)
+			request.setAttribute(AUTHENTICATED_ACCESS_TOKEN, value);
+		ThreadContext.bind(subject);
+	}
+
 	@Nullable
-	public static String createTemporalAccessTokenIfUserPrincipal(long temporalAccessTokenExpireSeconds) {
+	public static String getOrCreateAccessToken(HttpServletRequest request, long temporalAccessTokenExpireSeconds) {
 		String principal = (String) getSubject().getPrincipal();
-		var accessToken = getAccessToken(principal);
-		if (accessToken != null) {
-			return accessToken.getValue();
-		} else {
-			var userId = getAuthUserId(principal);			
-			if (userId != null)
-				return OneDev.getInstance(AccessTokenService.class).createTemporal(userId, temporalAccessTokenExpireSeconds);
-			else
-				return null;
-		}
+		if (getAccessTokenId(principal) != null)
+			return (String) request.getAttribute(AUTHENTICATED_ACCESS_TOKEN);
+		var userId = getAuthUserId(principal);
+		if (userId != null)
+			return OneDev.getInstance(AccessTokenService.class).createTemporal(userId, temporalAccessTokenExpireSeconds);
+		return null;
 	}
 	
 	public static boolean canCreateRootProjects() {
@@ -429,14 +454,14 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 			if (user != null) {
 				for (UserAuthorization authorization: user.getProjectAuthorizations()) {
 					Project authorizedProject = authorization.getProject();
-					if (authorization.getRole().equals(role) && authorizedProject.isSelfOrSettingsAncestorOf(project))
+					if (authorization.getRole().equals(role) && authorizedProject.isSelfOrAncestorOf(project))
 						return true;
 				}
 
 				for (Group group: user.getGroups()) {
 					for (GroupAuthorization authorization: group.getAuthorizations()) {
 						Project authorizedProject = authorization.getProject();
-						if (authorization.getRole().equals(role) && authorizedProject.isSelfOrSettingsAncestorOf(project))
+						if (authorization.getRole().equals(role) && authorizedProject.isSelfOrAncestorOf(project))
 							return true;
 					}
 				}
@@ -449,7 +474,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 				var ownerSubject = accessToken.getOwner().asSubject();
 				for (var authorization: accessToken.getAuthorizations()) {
 					Project authorizedProject = authorization.getProject();
-					if (authorization.getRole().equals(role) && authorizedProject.isSelfOrSettingsAncestorOf(project)
+					if (authorization.getRole().equals(role) && authorizedProject.isSelfOrAncestorOf(project)
 							&& canManageProject(ownerSubject, authorizedProject))
 						return true;
 				}
@@ -461,7 +486,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 	}
 	
 	private static boolean isAssignedDefaultRole(Project project, Role role) {
-		return role.getBaseAuthorizations().stream().anyMatch(it->it.getProject().isSelfOrSettingsAncestorOf(project));
+		return role.getBaseAuthorizations().stream().anyMatch(it->it.getProject().isSelfOrAncestorOf(project));
 	}
 	
 	public static boolean canAccessProject(Project project) {
@@ -839,23 +864,12 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 		return null;
 	}
 
-	private static Collection<Long> getAuthorizedProjectIds(ProjectCache cache, Project project) {
-		if (Project.DEFAULT_ID.equals(project.getId())) {
-			if (OneDev.getInstance(SubscriptionService.class).isSubscriptionActive())
-				return cache.keySet();
-			else
-				return Collections.emptySet();
-		} else {
-			return cache.getSubtreeIds(project.getId());
-		}
-	}
-
 	private static void addIdsPermittedByDefaultRole(ProjectCache cache, Collection<Long> projectIds,
 											  Permission permission) {
 		var baseAuthorizationService = OneDev.getInstance(BaseAuthorizationService.class);
 		for (var authorization: baseAuthorizationService.query()) {
 			if (authorization.getRole().implies(permission))
-				projectIds.addAll(getAuthorizedProjectIds(cache, authorization.getProject()));
+				projectIds.addAll(cache.getSubtreeIds(authorization.getProject().getId()));
 		}
 	}
 
@@ -914,7 +928,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 		String principal = (String) subject.getPrincipal();
 		var user = getAuthUser(principal);
 		var accessToken = getAccessToken(principal);
-		if (permission.isApplicable(UserFacade.of(getUser(user, accessToken)))) {
+		if (!requiresUser(permission) || getUser(user, accessToken) != null) {
 			Collection<Long> authorizedProjectIds = new HashSet<>();
 			if (user != null) {
 				if (user.isRoot() || user.isSystem()) {
@@ -925,13 +939,13 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 							return new HashSet<>(cache.keySet());
 						for (GroupAuthorization authorization : group.getAuthorizations()) {
 							if (authorization.getRole().implies(permission))
-								authorizedProjectIds.addAll(getAuthorizedProjectIds(cache, authorization.getProject()));
+								authorizedProjectIds.addAll(cache.getSubtreeIds(authorization.getProject().getId()));
 						}
 					}
 
 					for (UserAuthorization authorization : user.getProjectAuthorizations()) {
 						if (authorization.getRole().implies(permission))
-							authorizedProjectIds.addAll(getAuthorizedProjectIds(cache, authorization.getProject()));
+							authorizedProjectIds.addAll(cache.getSubtreeIds(authorization.getProject().getId()));
 					}
 				}
 			}
@@ -940,7 +954,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 				for (var authorization : accessToken.getAuthorizations()) {
 					if (authorization.getRole().implies(permission)
 							&& canManageProject(ownerSubject, authorization.getProject()))
-						authorizedProjectIds.addAll(getAuthorizedProjectIds(cache, authorization.getProject()));
+						authorizedProjectIds.addAll(cache.getSubtreeIds(authorization.getProject().getId()));
 				}
 			}
 			if (!isAnonymous(principal) || getSettingService().getSecuritySetting().isEnableAnonymousAccess())
@@ -952,19 +966,19 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 		}
 	}
 	
-	private static Collection<User> filterApplicableUsers(UserCache cache, Collection<User> users,
+	private static Collection<User> filterUsersForMaintenance(UserCache cache, Collection<User> users,
 			Project project, BasePermission permission) {
-		var applicableUsers = users.stream().filter(it -> permission.isApplicable(getUserFacade(cache, it))).collect(toList());
+		var filteredUsers = new ArrayList<>(users);
 		if (permission.isWrite() && project.isMaintenance()
 				&& OneDev.getInstance(SubscriptionService.class).isSubscriptionActive()) {
 			var maintainerIds = getAuthorizedUsers(project, cache, new MaintainProject()).stream()
 					.map(User::getId).collect(toSet());
-			applicableUsers.removeIf(it -> {
+			filteredUsers.removeIf(it -> {
 				var facade = getUserFacade(cache, it);
 				return facade.isDisabled() || !facade.isSystem() && !maintainerIds.contains(it.getId());
 			});
 		}
-		return applicableUsers;
+		return filteredUsers;
 	}
 
 	private static UserFacade getUserFacade(UserCache cache, User user) {
@@ -990,7 +1004,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 		Project current = project;
 		do {
 			if (current.isPermittedByLoginUser(permission))
-				return filterApplicableUsers(cache, cache.getUsers(), project, permission);
+				return filterUsersForMaintenance(cache, cache.getUsers(), project, permission);
 
 			for (UserAuthorization authorization: current.getUserAuthorizations()) {
 				if (authorization.getRole().implies(permission))
@@ -1002,7 +1016,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 					authorizedUsers.addAll(authorization.getGroup().getMembers());
 				}
 			}
-			current = current.getSettingsParent();
+			current = current.getParent();
 		} while (current != null);
 
 		if (permission instanceof ConfidentialIssuePermission) {
@@ -1011,7 +1025,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 				authorizedUsers.add(authorization.getUser());
 		}
 
-		return filterApplicableUsers(cache, authorizedUsers, project, permission);
+		return filterUsersForMaintenance(cache, authorizedUsers, project, permission);
 	}
 
 	private static void populateAccessibleReportNames(Map<String, Collection<String>> accessibleReportNames,
@@ -1038,14 +1052,14 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 				var user = getAuthUser(principal);
 				if (user != null) {
 					for (UserAuthorization authorization: user.getProjectAuthorizations()) {
-						if (authorization.getProject().isSelfOrSettingsAncestorOf(project)) {
+						if (authorization.getProject().isSelfOrAncestorOf(project)) {
 							populateAccessibleReportNames(accessibleReportNames, availableReportNames,
 									project, authorization.getRole());
 						}
 					}
 					for (Group group: user.getGroups()) {
 						for (GroupAuthorization authorization: group.getAuthorizations()) {
-							if (authorization.getProject().isSelfOrSettingsAncestorOf(project)) {
+							if (authorization.getProject().isSelfOrAncestorOf(project)) {
 								populateAccessibleReportNames(accessibleReportNames, availableReportNames,
 										project, authorization.getRole());
 							}
@@ -1056,7 +1070,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 				if (accessToken != null) {
 					var ownerSubject = accessToken.getOwner().asSubject();
 					for (var authorization: accessToken.getAuthorizations()) {
-						if (authorization.getProject().isSelfOrSettingsAncestorOf(project)
+						if (authorization.getProject().isSelfOrAncestorOf(project)
 								&& canManageProject(ownerSubject, authorization.getProject())) {
 							populateAccessibleReportNames(accessibleReportNames, availableReportNames,
 									project, authorization.getRole());
@@ -1064,7 +1078,7 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 					}
 				}
 				if (!isAnonymous(principal) || getSettingService().getSecuritySetting().isEnableAnonymousAccess()) {
-					for (var current = project; current != null; current = current.getSettingsParent()) {
+					for (var current = project; current != null; current = current.getParent()) {
 						for (var authorization: current.getBaseAuthorizations()) {
 							populateAccessibleReportNames(accessibleReportNames, availableReportNames,
 									project, authorization.getRole());

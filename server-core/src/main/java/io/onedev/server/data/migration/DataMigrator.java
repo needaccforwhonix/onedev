@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
 
 import jakarta.inject.Singleton;
 
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.Strings;
@@ -4609,7 +4610,7 @@ public class DataMigrator {
 	private Set<String> getMentioned108(Map<String, String> userIds, String content) {
 		Set<String> mentioned = new HashSet<>();
 		MarkdownService markdownService = OneDev.getInstance(MarkdownService.class);
-		for (String userName : new MentionParser().parseMentions(markdownService.render(content))) {
+		for (String userName : new MentionParser().parseMentions(markdownService.renderRawHtml(content))) {
 			String userId = userIds.get(userName);
 			if (userId != null)
 				mentioned.add(userId);
@@ -9645,6 +9646,157 @@ public class DataMigrator {
 
 	private void migrate255(File dataDir, Stack<Integer> versions) {
 		// OAuth applications and grants add new tables and an optional AccessToken.oauthGrant association.
+	}
+
+	private void migrate256(File dataDir, Stack<Integer> versions) {
+		for (File file : Objects.requireNonNull(dataDir.listFiles())) {
+			if (file.getName().startsWith("Settings.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				for (Element element : dom.getRootElement().elements()) {
+					if ("JOB_EXECUTORS".equals(element.elementTextTrim("key"))) {
+						var valueElement = element.element("value");
+						if (valueElement != null) {
+							for (Element executorElement : valueElement.elements()) {
+								if (executorElement.getName().endsWith(".ServerDockerExecutor")
+										|| executorElement.getName().endsWith(".RemoteDockerExecutor")) {
+									executorElement.addElement("volumeMounts");
+								}
+							}
+						}
+					}
+				}
+				dom.writeToFile(file, false);
+			}
+		}
+	}
+
+	private void migrate257(File dataDir, Stack<Integer> versions) {
+		var windowsBatchShellClass = "io.onedev.server.model.support.workspace.spec.shell.WindowsBatchShell";
+		var powerShellClass = "io.onedev.server.model.support.workspace.spec.shell.PowerShell";
+		var tokenAuditAction = Pattern.compile("^(created|changed|regenerated|deleted) access token \"");
+		for (File file : Objects.requireNonNull(dataDir.listFiles())) {
+			if (file.getName().startsWith("Projects.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				boolean changed = false;
+				for (Element projectElement : dom.getRootElement().elements()) {
+					var workspaceSpecsElement = projectElement.element("workspaceSpecs");
+					for (Element workspaceSpecElement : workspaceSpecsElement.elements()) {
+						var shellElement = workspaceSpecElement.element("shell");
+						if (isClass(shellElement, windowsBatchShellClass)) {
+							setClass(shellElement, powerShellClass);
+							shellElement.addElement("powershell").setText("powershell.exe");
+							changed = true;
+						}
+					}
+				}
+				if (changed)
+					dom.writeToFile(file, false);
+			} else if (file.getName().startsWith("Workspaces.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				for (Element workspaceElement : dom.getRootElement().elements()) {
+					workspaceElement.element("forTaskAutomation").detach();
+					workspaceElement.element("mergeIfAcceptable").detach();
+				}
+				dom.writeToFile(file, false);
+			} else if (file.getName().startsWith("AccessTokens.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				for (var token : dom.getRootElement().elements()) {
+					var description = token.element("name");
+					description.setName("description");
+					var value = token.element("value");
+					value.setName("valueHash");
+					value.setText(DigestUtils.sha256Hex(value.getText()));
+				}
+				dom.writeToFile(file, false);
+			} else if (file.getName().startsWith("CodeComments.xml")
+					|| file.getName().startsWith("CodeCommentReplys.xml")
+					|| file.getName().startsWith("CodeCommentStatusChanges.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				var pathFilterNodes = dom.selectNodes("/list/*/compareContext/pathFilter");
+				if (!pathFilterNodes.isEmpty()) {
+					for (var pathFilterNode : pathFilterNodes)
+						pathFilterNode.detach();
+					dom.writeToFile(file, false);
+				}
+			}
+		}
+	}
+
+	private void migrate258(File dataDir, Stack<Integer> versions) {
+		for (File file : Objects.requireNonNull(dataDir.listFiles())) {
+			var fileName = file.getName();
+			String property;
+			if (fileName.startsWith("PullRequests.xml")) {
+				property = "baseCommitHash";
+			} else if (fileName.startsWith("PullRequestUpdates.xml")) {
+				property = "targetHeadCommitHash";
+			} else if (fileName.startsWith("CodeCommentReplys.xml")
+					|| fileName.startsWith("CodeCommentStatusChanges.xml")) {
+				property = "compareContext";
+			} else {
+				continue;
+			}
+
+			var dom = VersionedXmlDoc.fromFile(file);
+			for (var element : dom.getRootElement().elements())
+				element.element(property).detach();
+			dom.writeToFile(file, false);
+		}
+	}
+
+	private void migrate259(File dataDir, Stack<Integer> versions) {
+		var files = Objects.requireNonNull(dataDir.listFiles());
+		var latestUpdateIds = new HashMap<String, Long>();
+		for (var file : files) {
+			if (file.getName().startsWith("PullRequestUpdates.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				for (var update : dom.getRootElement().elements()) {
+					var requestId = update.elementTextTrim("request");
+					var updateId = Long.parseLong(update.elementTextTrim("id"));
+					latestUpdateIds.merge(requestId, updateId, Math::max);
+				}
+			}
+		}
+		for (var file : files) {
+			if (file.getName().startsWith("PullRequestReviews.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				for (var review : dom.getRootElement().elements()) {
+					var statusDate = review.element("statusDate");
+					if (statusDate != null)
+						statusDate.detach();
+					var requestId = review.elementTextTrim("request");
+					review.addElement("update").setText(Long.toString(latestUpdateIds.get(requestId)));
+				}
+				dom.writeToFile(file, false);
+			} else if (file.getName().startsWith("PullRequests.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				for (var request : dom.getRootElement().elements()) {
+					var preview = request.element("mergePreview");
+					if (preview != null)
+						preview.addElement("targetBranch").setText(request.element("targetBranch").getText());
+				}
+				dom.writeToFile(file, false);
+			} else if (file.getName().startsWith("Settings.xml")) {
+				var dom = VersionedXmlDoc.fromFile(file);
+				for (var node : dom.selectNodes("/list/*[key='AI']/value/jevSetting")) {
+					var setting = (Element) node;
+					setting.setName("decisionModelSetting");
+					if (setting.element("baseUrl") == null)
+						setting.addElement("baseUrl").setText("https://api.typesafe.ai/v1");
+					setting.addElement("model").setText("jev-latest");
+				}
+				for (var node : dom.selectNodes("/list/*[key='SERVICE_DESK_SETTING']/value/issueCreationSettings/*/issueFields/*/valueProvider")) {
+					var provider = (Element) node;
+					if (isClass(provider, "io.onedev.server.model.support.issue.field.instance.JevDecideValue"))
+						setClass(provider, "io.onedev.server.model.support.issue.field.instance.DecisionModelValue");
+				}
+				dom.writeToFile(file, false);
+			}
+		}
+	}
+
+	private void migrate260(File dataDir, Stack<Integer> versions) {
+		ProjectDefaultsMigrator.migrate(dataDir);
 	}
 
 }

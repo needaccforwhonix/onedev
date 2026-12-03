@@ -194,6 +194,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Absolute", "Absoluto");
 		m.put("Absolute or relative url of the image", "URL absoluta ou relativa da imagem");
 		m.put("Absolute or relative url of the link", "URL absoluta ou relativa do link");
+		m.put("Absolute path in job containers", "Caminho absoluto em contêineres de trabalho");
 		m.put("Access", "Acesso");
 		m.put("Access Anonymously", "Acessar Anonimamente");
 		m.put("Access Build Log", "Acessar Log de Build");
@@ -214,7 +215,6 @@ public class Translation_pt extends TranslationResourceBundle {
 			"O token de acesso é destinado ao acesso à API e ao pull/push de repositório. Ele não pode ser usado para fazer login na interface web");
 		m.put("Access token is intended for api access or repository pull/push. It cannot be used to sign in to web ui", 
 			"O token de acesso é destinado ao acesso à API ou ao pull/push de repositório. Ele não pode ser usado para fazer login na interface web");
-		m.put("Access token regenerated successfully", "Token de acesso regenerado com sucesso");
 		m.put("Access token regenerated, make sure to update the token at agent side", "Token de acesso regenerado, certifique-se de atualizar o token no lado do agente");
 		m.put("Accessible Sites", "Sites Acessíveis");
 		m.put("Account Email", "E-mail da Conta");
@@ -423,6 +423,8 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Application Access", "Acesso à Aplicação");
 		m.put("Application deleted", "Aplicação excluída");
 		m.put("Application registered", "Aplicação registrada");
+		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
+			"Os aplicativos recuperam a chave pública deste endpoint JSON Web Key Set (JWKS). A URL permanece a mesma quando a chave é regenerada.");
 		m.put("Applications with access to your account and selected projects. Open an application to review its tokens and permissions, or revoke its access.", 
 			"Aplicações com acesso à sua conta e projetos selecionados. Abra uma aplicação para revisar seus tokens e permissões, ou revogue seu acesso.");
 		m.put("Apply suggested change from code comment", "Aplicar alteração sugerida do comentário de código");
@@ -1020,19 +1022,24 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Copy Files with SCP", "Copiar Arquivos com SCP");
 		m.put("Copy Markdown", "Copiar Markdown");
 		m.put("Copy Selected Issues To...", "Copiar Issues Selecionadas Para...");
+		m.put("Copy access token", "Copiar token de acesso");
 		m.put("Copy as Markdown", "Copiar como Markdown");
 		m.put("Copy client ID", "Copiar ID do cliente");
 		m.put("Copy client secret", "Copiar segredo do cliente");
 		m.put("Copy dashboard", "Copiar dashboard");
 		m.put("Copy permanent link", "Copiar link permanente");
 		m.put("Copy public key", "Copiar chave pública");
+		m.put("Copy public key URL", "Copiar URL da chave pública");
 		m.put("Copy selected text to clipboard", "Copiar texto selecionado para a área de transferência");
+		m.put("Copy terminal text", "Copiar texto do terminal");
 		m.put("Copy the client secret now. It will not be shown again.", "Copie o segredo do cliente agora. Ele não será exibido novamente.");
 		m.put("Copy this executor", "Copiar este executor");
 		m.put("Copy this provisioner", "Copiar este provisionador");
 		m.put("Copy this rule", "Copiar esta regra");
 		m.put("Copy this spec", "Copiar esta especificação");
 		m.put("Copy to clipboard", "Copiar para a área de transferência");
+		m.put("Copy your access token now. It will not be shown again.", "Copie seu token de acesso agora. Ele não será exibido novamente.");
+		m.put("Could not copy to clipboard", "Não foi possível copiar para a área de transferência");
 		m.put("Count", "Contar");
 		m.put("Coverage Statistics", "Estatísticas de Cobertura");
 		m.put("Covered", "Coberto");
@@ -1117,11 +1124,6 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Current Iteration", "Iteração Atual");
 		m.put("Current Value", "Valor Atual");
 		m.put("Current avatar", "Avatar atual");
-		m.put("Current context is different from the context when this comment is added, click to show the comment context", 
-			"O contexto atual é diferente do contexto quando este comentário foi adicionado, clique para mostrar o contexto do comentário");
-		m.put("Current context is different from the context when this reply is added, click to show the reply context", 
-			"O contexto atual é diferente do contexto quando esta resposta foi adicionada, clique para mostrar o contexto da resposta");
-		m.put("Current context is different from this action, click to show the comment context", "O contexto atual é diferente desta ação, clique para mostrar o contexto do comentário");
 		m.put("Current platform", "Plataforma Atual");
 		m.put("Current project", "Projeto Atual");
 		m.put("Current step index / total number of steps", "Índice do passo atual / número total de passos");
@@ -1262,7 +1264,6 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Description too long", "Descrição muito longa");
 		m.put("Destination Path", "Caminho de Destino");
 		m.put("Destinations", "Destinos");
-		m.put("Diff is too large to be displayed.", "Diff é muito grande para ser exibido.");
 		m.put("Diff options", "Opções de Diff");
 		m.put("Digest", "Digest");
 		m.put("Digest invalid", "Digest inválido");
@@ -1386,6 +1387,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Download log", "Baixar log");
 		m.put("Download patch", "Baixar patch");
 		m.put("Download tag archive", "Baixar arquivo de tag");
+		m.put("Download this patch?", "Baixar este patch?");
 		m.put("Drop files here or click to upload", "Solte os arquivos aqui ou clique para fazer upload");
 		m.put("Dry Run", "Execução Simulada");
 		m.put("Due Date", "Data de Vencimento");
@@ -1659,6 +1661,8 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("File name", "nome do arquivo");
 		m.put("File name patterns such as *.java, *.c", "Padrões de nome de arquivo como *.java, *.c");
 		m.put("File not found", "Arquivo não encontrado");
+		m.put("File or directory on the server/agent filesystem. Keep the source, any symlink targets, and their parent directories under administrator control. If the server/agent runs in Docker, bind mount it into the server/agent first and specify the path visible inside it", 
+			"Arquivo ou diretório no sistema de arquivos do servidor/agente. Mantenha a origem, quaisquer alvos de links simbólicos e seus diretórios pai sob controle do administrador. Se o servidor/agente estiver em execução no Docker, monte-o no servidor/agente primeiro e especifique o caminho visível dentro dele");
 		m.put("Files", "Arquivos");
 		m.put("Files to Be Indexed", "Arquivos a Serem Indexados");
 		m.put("Filter", "Filtro");
@@ -2014,6 +2018,8 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Inherit from parent", "Herdar do pai");
 		m.put("Inherited", "Herdado");
 		m.put("Initialization", "Inicialização");
+		m.put("Inline comments and thread updates don't email watchers. To notify them, post a comment on the pull request, approve it, or request changes", 
+			"Comentários inline e atualizações de threads não enviam e-mails para os observadores. Para notificá-los, publique um comentário na pull request, aprove ou solicite alterações");
 		m.put("Input Spec", "Especificação de Entrada");
 		m.put("Input URL", "URL de Entrada");
 		m.put("Input allowed CORS origin, hit ENTER to add", "Insira a origem CORS permitida, pressione ENTER para adicionar");
@@ -2036,7 +2042,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Interpreter", "Interpretador");
 		m.put("Invalid GPG signature", "Assinatura GPG inválida");
 		m.put("Invalid PCRE syntax", "Sintaxe PCRE inválida");
-		m.put("Invalid access token: {0}", "Token de acesso inválido: {0}");
+		m.put("Invalid access token", "Token de acesso inválido");
 		m.put("Invalid build number: {0}", "Número de build inválido: {0}");
 		m.put("Invalid credentials", "Credenciais inválidas");
 		m.put("Invalid date range, expecting \"yyyy-MM-dd to yyyy-MM-dd\"", "Intervalo de datas inválido, esperado \"yyyy-MM-dd a yyyy-MM-dd\"");
@@ -2047,7 +2053,6 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Invalid pack ID: {0}", "ID de pacote inválido: {0}");
 		m.put("Invalid pull request number: {0}", "Número de pull request inválido: {0}");
 		m.put("Invalid request path", "Caminho de solicitação inválido");
-		m.put("Invalid selection, click for details", "Seleção inválida, clique para detalhes");
 		m.put("Invalid ssh signature", "Assinatura ssh inválida");
 		m.put("Invalid state response", "Resposta de estado inválida");
 		m.put("Invalid state. Please make sure you are visiting ${productName} using server url specified in system setting", 
@@ -2228,6 +2233,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Key Fingerprint", "Impressão Digital da Chave");
 		m.put("Key ID", "ID da Chave");
 		m.put("Key Secret", "Segredo da Chave");
+		m.put("Key Size", "Tamanho da Chave");
 		m.put("Key Type", "Tipo de Chave");
 		m.put("Keys", "Chaves");
 		m.put("Kubectl Config File", "Arquivo de Configuração do Kubectl");
@@ -2443,6 +2449,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Most probably there are import errors in the <a wicket:id=\"buildSpec\">build spec</a>", 
 			"Provavelmente há erros de importação na <a wicket:id=\"buildSpec\">especificação de build</a>");
 		m.put("Mount Docker Sock", "Montar Docker Sock");
+		m.put("Mount this path read-only at the specified container target", "Monte este caminho como somente leitura no destino especificado do contêiner");
 		m.put("Move", "Mover");
 		m.put("Move All Queried Issues To...", "Mover Todas as Issues Consultadas Para...");
 		m.put("Move All Queried Projects To...", "Mover Todos os Projetos Consultados Para...");
@@ -2467,7 +2474,6 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Name Of Empty Value", "Nome do Valor Vazio");
 		m.put("Name On the Other Side", "Nome do Outro Lado");
 		m.put("Name Prefix", "Prefixo do Nome");
-		m.put("Name already used by another access token of the owner", "Nome já usado por outro token de acesso do proprietário");
 		m.put("Name already used by another link", "Nome já usado por outro link");
 		m.put("Name and name on the other side should be different", "Nome e nome do outro lado devem ser diferentes");
 		m.put("Name containing spaces or starting with dash needs to be quoted", "Nome contendo espaços ou começando com traço precisa ser citado");
@@ -2521,6 +2527,8 @@ public class Translation_pt extends TranslationResourceBundle {
 			"Nova versão disponível. Vermelho para atualização de segurança/crítica, amarelo para correção de bugs, azul para atualização de recursos. Clique para mostrar alterações. Desative nas configurações do sistema");
 		m.put("Next", "Próximo");
 		m.put("Next Iteration ({0})", "Próxima Iteração ({0})");
+		m.put("Next changed file", "Próximo arquivo alterado");
+		m.put("Next changed file (J)", "Próximo arquivo alterado (J)");
 		m.put("Next commit", "Próximo commit");
 		m.put("Next year", "Próximo ano");
 		m.put("Next {0}", "Próximo {0}");
@@ -2586,6 +2594,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("No fields to prompt", "Sem campos para solicitar");
 		m.put("No fields to remove", "Sem campos para remover");
 		m.put("No file attachments", "Sem anexos de arquivo");
+		m.put("No file to show diff", "Nenhum arquivo para mostrar diferença");
 		m.put("No group by", "Sem agrupamento");
 		m.put("No groups claim returned", "Sem reivindicação de grupos retornada");
 		m.put("No groups to remove from", "Sem grupos para remover");
@@ -2728,6 +2737,8 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("On Behalf Of", "Em Nome de");
 		m.put("On Branches", "Nas Branches");
 		m.put("One year", "Um ano");
+		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
+			"O OneDev gera esta chave automaticamente para assinar tokens de ID do OpenID Connect. Os aplicativos usam sua chave pública para verificar que os usuários fizeram login através desta instância do OneDev.");
 		m.put("Online", "Online");
 		m.put("Only create merge commit if target branch cannot be fast-forwarded to source branch", 
 			"Somente criar commit de merge se a branch de destino não puder ser avançada rapidamente para a branch de origem");
@@ -3018,6 +3029,10 @@ public class Translation_pt extends TranslationResourceBundle {
 			"Opcionalmente especifique diretório separado para armazenar arquivos de pacote. Diretório não absoluto é considerado relativo ao diretório do site");
 		m.put("Optionally specify services required by this job. <b class='text-warning'>NOTE:</b> Services are supported by Docker, Kubernetes, and sandbox executors", 
 			"Opcionalmente, especifique os serviços necessários para este trabalho. <b class='text-warning'>NOTA:</b> Serviços são suportados por executores Docker, Kubernetes e sandbox");
+		m.put("Optionally specify shell commands to run to set up the workspace. These commands will\nrun from working directory holding cloned repository files. It runs after cache and\nuser data restored and config files generated", 
+			"Opcionalmente, especifique comandos shell para executar a configuração do workspace. Esses comandos serão\nexecutados a partir do diretório de trabalho contendo os arquivos do repositório clonado. Eles são executados após o cache e\nos dados do usuário serem restaurados e os arquivos de configuração gerados.");
+		m.put("Optionally specify shell commands to run to tear down the workspace. These commands will\nrun from working directory holding cloned repository files when the workspace is being\nstopped, before cache and user data are uploaded. Failure of these commands will be\nlogged without affecting the upload", 
+			"Opcionalmente, especifique comandos shell para desmontar o workspace. Esses comandos serão\nexecutados a partir do diretório de trabalho contendo os arquivos do repositório clonado quando o workspace estiver sendo\nparado, antes que o cache e os dados do usuário sejam enviados. Falhas nesses comandos serão\nregistradas sem afetar o envio.");
 		m.put("Optionally specify space-separated accessible site names. Use '*' or '?' for wildcard match. Prefix with '-' to exclude. The public site is always accessible", 
 			"Opcionalmente, especifique nomes de sites acessíveis separados por espaço. Use '*' ou '?' para correspondência curinga. Prefixe com '-' para excluir. O site público é sempre acessível");
 		m.put("Optionally specify space-separated branches applicable for this transition. Use '**', '*' or '?' for <a href='${docsite}/appendix/path-wildcard' target='_blank'>path wildcard match</a>. Prefix with '-' to exclude. Leave empty to match all", 
@@ -3052,7 +3067,6 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Optionally specify the minimum value allowed.", "Opcionalmente especifique o valor mínimo permitido.");
 		m.put("Optionally specify the project to publish site files to. Leave empty to publish to current project", 
 			"Opcionalmente especifique o projeto para publicar arquivos do site. Deixe vazio para publicar no projeto atual");
-		m.put("Optionally specify user name to access remote repository", "Opcionalmente especifique o nome de usuário para acessar o repositório remoto");
 		m.put("Optionally specify valid scopes of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary scope", 
 			"Opcionalmente especifique escopos válidos de commits convencionais (pressione ENTER para adicionar valor). Deixe vazio para permitir escopo arbitrário");
 		m.put("Optionally specify valid types of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary type", 
@@ -3299,9 +3313,12 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Prevent Deletion", "Prevenir Exclusão");
 		m.put("Prevent Forced Push", "Prevenir Push Forçado");
 		m.put("Prevent Update", "Prevenir Atualização");
+		m.put("Prevent jobs from modifying the mounted file or directory", "Impedir que os trabalhos modifiquem o arquivo ou diretório montado");
 		m.put("Preview", "Pré-visualizar");
 		m.put("Previous", "Anterior");
 		m.put("Previous Value", "Valor Anterior");
+		m.put("Previous changed file", "Arquivo alterado anterior");
+		m.put("Previous changed file (K)", "Arquivo alterado anterior (K)");
 		m.put("Previous commit", "Commit Anterior");
 		m.put("Previous year", "Ano anterior");
 		m.put("Previous {0}", "Anterior {0}");
@@ -3388,6 +3405,8 @@ public class Translation_pt extends TranslationResourceBundle {
 			"Limpe o cache de imagens do builder buildx do Docker. Esta etapa chama o comando docker buildx prune para remover o cache do builder usado pelo executor Docker ou sandbox");
 		m.put("Public", "Público");
 		m.put("Public Key", "Chave Pública");
+		m.put("Public Key JSON", "JSON da Chave Pública");
+		m.put("Public Key URL", "URL da Chave Pública");
 		m.put("Public Roles", "Funções Públicas");
 		m.put("Public site", "Site público");
 		m.put("Publish", "Publicar");
@@ -3508,6 +3527,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Re-run request submitted", "Solicitação de reexecução enviada");
 		m.put("Re-run this build", "Reexecutar este build");
 		m.put("Read", "Ler");
+		m.put("Read Only", "Somente leitura");
 		m.put("Read body", "Ler corpo");
 		m.put("Readiness Check Command", "Comando de verificação de prontidão");
 		m.put("Really want to delete this code comment?", "Realmente deseja excluir este comentário de código?");
@@ -3662,6 +3682,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Review required for deletion. Submit pull request instead", "Revisão necessária para exclusão. Envie uma solicitação de pull em vez disso");
 		m.put("Review required for this change. Please submit pull request instead", "Revisão necessária para esta alteração. Por favor, envie um pull request em vez disso.");
 		m.put("Review required for this change. Submit pull request instead", "Revisão necessária para esta alteração. Envie uma solicitação de pull em vez disso");
+		m.put("Reviewed", "Revisado");
 		m.put("Reviewers", "Revisores");
 		m.put("Revision", "Revisão");
 		m.put("Revision indexing in progress...", "Indexação de revisão em andamento...");
@@ -3681,8 +3702,10 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Roles", "Funções");
 		m.put("Root Projects", "Projetos raiz");
 		m.put("Roslynator Report", "Relatório Roslynator");
+		m.put("Rotate Access Token", "Girar Token de Acesso");
 		m.put("Rotate Secret", "Girar Segredo");
 		m.put("Rotate the client secret and revoke all authorizations?", "Girar o segredo do cliente e revogar todas as autorizações?");
+		m.put("Rotate this access token and invalidate its current value?", "Girar este token de acesso e invalidar seu valor atual?");
 		m.put("RubyGems(s)", "RubyGems(s)");
 		m.put("Ruff Report", "Relatório Ruff");
 		m.put("Rule will apply if user operating the tag matches criteria specified here", "A regra será aplicada se o usuário que opera a tag corresponder aos critérios especificados aqui");
@@ -3904,6 +3927,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Shortcuts", "Atalhos");
 		m.put("Show / Create", "Mostrar / Criar");
 		m.put("Show Archived", "Mostrar Arquivados");
+		m.put("Show Blame", "Mostrar Blame");
 		m.put("Show Branch/Tag", "Mostrar Ramificação/Tag");
 		m.put("Show Build Status", "Mostrar Status da Build");
 		m.put("Show Closed", "Mostrar Fechados");
@@ -3939,7 +3963,6 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Show previous match", "Mostrar correspondência anterior");
 		m.put("Show test cases of this test suite", "Mostrar casos de teste desta suíte de testes");
 		m.put("Show total estimated/spent time", "Mostrar tempo total estimado/gasto");
-		m.put("Showing first {0} files as there are too many", "Mostrando os primeiros {0} arquivos, pois há muitos");
 		m.put("Showing the latest {0} entries. Download the log for all entries.", "Mostrando as últimas {0} entradas. Baixe o log para todas as entradas.");
 		m.put("Sign In", "Entrar");
 		m.put("Sign In To", "Entrar em");
@@ -3960,6 +3983,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Signed with an unknown GPG key ", "Assinado com uma chave GPG desconhecida");
 		m.put("Signed with an unknown ssh key", "Assinado com uma chave ssh desconhecida");
 		m.put("Signer Email Addresses", "Endereços de Email do Assinante");
+		m.put("Signing Algorithm", "Algoritmo de Assinatura");
 		m.put("Signing Key ID", "ID da Chave de Assinatura");
 		m.put("Similar Issues", "Questões Similares");
 		m.put("Single Sign On", "Login Único");
@@ -4131,6 +4155,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Specify a secret to be used as access token to trigger job in above project", "Especifique um segredo para ser usado como token de acesso para acionar o trabalho no projeto acima");
 		m.put("Specify a secret whose value is an access token with upload cache permission for above project. Note that this property is not required if upload cache to current or child project and build commit is reachable from default branch", 
 			"Especifique um segredo cujo valor é um token de acesso com permissão de upload de cache para o projeto acima. Note que esta propriedade não é necessária se o upload de cache for para o projeto atual ou filho e o commit de build for alcançável a partir do branch padrão");
+		m.put("Specify a valid HTTP or HTTPS homepage", "Especifique uma página inicial HTTP ou HTTPS válida");
 		m.put("Specify absolute path to the config file used by kubectl to access the cluster. Leave empty to have kubectl determining cluster access information automatically", 
 			"Especifique o caminho absoluto para o arquivo de configuração usado pelo kubectl para acessar o cluster. Deixe vazio para que o kubectl determine automaticamente as informações de acesso ao cluster");
 		m.put("Specify absolute path to the kubectl utility, for instance: <i>/usr/bin/kubectl</i>. If left empty, ${productName} will try to find the utility from system path", 
@@ -4415,10 +4440,13 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Specify timeout in seconds. It counts from the time when job starts running", "Especifique o tempo limite em segundos. Ele conta a partir do momento em que o trabalho começa a ser executado");
 		m.put("Specify title of the issue", "Especifique o título do problema");
 		m.put("Specify uid:gid to run container as", "Especifique uid:gid para executar o contêiner como");
+		m.put("Specify up to 20 exact redirect URIs, using HTTPS, loopback HTTP, or a native app scheme", 
+			"Especifique até 20 URIs de redirecionamento exatos, usando HTTPS, HTTP loopback ou um esquema de aplicativo nativo");
 		m.put("Specify url of YouTrack API. For instance <tt>http://localhost:8080/api</tt>", "Especifique a URL da API do YouTrack. Por exemplo <tt>http://localhost:8080/api</tt>");
 		m.put("Specify user name of above machine for SSH authentication", "Especifique o nome de usuário da máquina acima para autenticação SSH");
 		m.put("Specify user name of specified registry", "Especifique o nome de usuário do registro especificado");
 		m.put("Specify user name of the registry", "Especifique o nome de usuário do registro");
+		m.put("Specify user name to access remote repository", "Especifique o nome de usuário para acessar o repositório remoto");
 		m.put("Specify user name to authenticate with", "Especifique o nome de usuário para autenticação");
 		m.put("Specify value of the environment variable", "Especifique o valor da variável de ambiente");
 		m.put("Specify web UI session timeout in minutes. Leave empty to never expire when browser is open. Existing sessions will not be affected after changing this value.", 
@@ -4836,6 +4864,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Toggle comments", "Alternar comentários");
 		m.put("Toggle commits", "Alternar commits");
 		m.put("Toggle detail message", "Alternar mensagem detalhada");
+		m.put("Toggle file tree", "Alternar árvore de arquivos");
 		m.put("Toggle fixed width font", "Alternar fonte de largura fixa");
 		m.put("Toggle full screen", "Alternar tela cheia");
 		m.put("Toggle half screen", "Alternar meia tela");
@@ -4937,7 +4966,6 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Unable To Delete/Disable Right Now", "Incapaz de Excluir/Desativar Agora");
 		m.put("Unable to apply change as otherwise you will not be able to manage this project", "Não foi possível aplicar a alteração, pois você não poderá gerenciar este projeto");
 		m.put("Unable to change password as you are authenticating via external system", "Não foi possível alterar a senha, pois você está se autenticando via sistema externo");
-		m.put("Unable to comment", "Não foi possível comentar");
 		m.put("Unable to connect to server", "Não foi possível conectar ao servidor");
 		m.put("Unable to create protected branch", "Não foi possível criar branch protegida");
 		m.put("Unable to create protected tag", "Não foi possível criar tag protegida");
@@ -5243,6 +5271,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Whether or not to send notifications to issue watchers for this change", "Se enviar notificações para observadores da issue sobre esta alteração ou não");
 		m.put("Whether or not to show branch/tag column", "Se exibir a coluna de branch/tag ou não");
 		m.put("Whether or not to show duration column", "Se exibir a coluna de duração ou não");
+		m.put("Whether or not to use credentials to access remote repository", "Se deve ou não usar credenciais para acessar o repositório remoto");
 		m.put("Whether or not to use user avatar from a public service", "Se usar avatar de usuário de um serviço público ou não");
 		m.put("Whether or not use force option to overwrite changes in case ref updating cannot be fast-forwarded", 
 			"Se usar a opção de força para sobrescrever alterações caso a atualização de referência não possa ser avançada rapidamente ou não");
@@ -5269,6 +5298,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("Window", "Janela");
 		m.put("Window Memory", "Memória da Janela");
 		m.put("Windows Batch", "Batch do Windows");
+		m.put("With Credential", "Com credencial");
 		m.put("With current number of users ({0}), the subscription will be active until <b>{1}</b>", 
 			"Com o número atual de usuários ({0}), a assinatura estará ativa até <b>{1}</b>");
 		m.put("Work In Progress", "Trabalho em Andamento");
@@ -5359,6 +5389,7 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("backlog ", "backlog");
 		m.put("base", "base");
 		m.put("before specified date", "antes da data especificada");
+		m.put("bits", "bits");
 		m.put("branch \"{0}\" is created", "a branch \"{0}\" foi criada");
 		m.put("branch is created", "a branch foi criada");
 		m.put("branch the build commit is merged into", "branch no qual o commit de build foi mesclado");
@@ -5589,16 +5620,21 @@ public class Translation_pt extends TranslationResourceBundle {
 		m.put("{jakarta.validation.constraints.NotEmpty.message}", "{jakarta.validation.constraints.NotEmpty.message}");
 		m.put("{jakarta.validation.constraints.NotNull.message}", "{jakarta.validation.constraints.NotNull.message}");
 		m.put("{jakarta.validation.constraints.Size.message}", "{jakarta.validation.constraints.Size.message}");
-		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
-			"Os aplicativos recuperam a chave pública deste endpoint JSON Web Key Set (JWKS). A URL permanece a mesma quando a chave é regenerada.");
-		m.put("Copy public key URL", "Copiar URL da chave pública");
-		m.put("Key Size", "Tamanho da Chave");
-		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
-			"O OneDev gera esta chave automaticamente para assinar tokens de ID do OpenID Connect. Os aplicativos usam sua chave pública para verificar que os usuários fizeram login através desta instância do OneDev.");
-		m.put("Public Key JSON", "JSON da Chave Pública");
-		m.put("Public Key URL", "URL da Chave Pública");
-		m.put("Signing Algorithm", "Algoritmo de Assinatura");
-		m.put("bits", "bits");
+		m.put("Commit of the code comment is missing", "O comentário do commit do código está ausente");
+		m.put("Commits missing in repository", "Commits ausentes no repositório");
+		m.put("Content is identical with all whitespaces ignored", "O conteúdo é idêntico ignorando todos os espaços em branco");
+		m.put("Content is identical with leading whitespaces ignored", "O conteúdo é idêntico ignorando os espaços em branco iniciais");
+		m.put("Content is identical with trailing whitespaces ignored", "O conteúdo é idêntico ignorando os espaços em branco finais");
+		m.put("Content is identical with whitespace changes ignored", "O conteúdo é idêntico ignorando as alterações nos espaços em branco");
+		m.put("Detected encoding changed from {0} to {1}. The decoded text is identical.", "A codificação detectada mudou de {0} para {1}. O texto decodificado é idêntico.");
+		m.put("File bytes changed. The decoded text is identical.", "Os bytes do arquivo foram alterados. O texto decodificado é idêntico.");
+		m.put("File mode changed. Content is identical.", "O modo do arquivo foi alterado. O conteúdo é idêntico.");
+		m.put("History of target branch and source branch are unrelated", "O histórico do branch de destino e do branch de origem não estão relacionados");
+		m.put("Invalid selection.", "Seleção inválida.");
+		m.put("Switch to “{0}” and select the lines again.", "Altere para “{0}” e selecione as linhas novamente.");
+		m.put("The selection crosses hidden lines.", "A seleção cruza linhas ocultas.");
+		m.put("The selection includes expanded lines.", "A seleção inclui linhas expandidas.");
+		m.put("The selection starts and ends in different revisions.", "A seleção começa e termina em revisões diferentes.");
 	}
 		
 	@Override

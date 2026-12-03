@@ -88,6 +88,7 @@ import io.onedev.server.model.PullRequestReview;
 import io.onedev.server.model.PullRequestReview.Status;
 import io.onedev.server.model.PullRequestWatch;
 import io.onedev.server.model.User;
+import io.onedev.server.model.Workspace;
 import io.onedev.server.model.support.CommentRevision;
 import io.onedev.server.model.support.EntityReaction;
 import io.onedev.server.model.support.EntityWatch;
@@ -264,7 +265,7 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 
 		};
 
-		if (!getPullRequest().isValid()) {
+		if (getPullRequest().isCommitsMissing() || getPullRequest().getMergeBase(false) == null) {
 			throw new RestartResponseException(InvalidPullRequestPage.class,
 					InvalidPullRequestPage.paramsOf(getPullRequest()));
 		}
@@ -920,7 +921,7 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 			@Override
 			public Component render(String componentId) {
 				return new PageTabHead(componentId, this) {
-					
+
 					@Override
 					protected Link<?> newLink(String componentId, Class<? extends Page> pageClass, PageParameters pageParams) {
 						return new ViewStateAwarePageLink<Void>(componentId, pageClass, pageParams, KEY_SCROLL_TOP);
@@ -982,11 +983,11 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 						boolean unresolved = getPullRequest().getCodeComments().stream()
 								.anyMatch(it -> !it.isResolved());
 						if (unviewed && unresolved)
-							return _T("Unresolved comments with unviewed activity");
+							return _T("There are unresolved comments with unviewed activity");
 						else if (unresolved)
-							return _T("Unresolved comments");
+							return _T("There are unresolved comments");
 						else
-							return _T("Unviewed code comment activity");
+							return _T("There are unviewed code comment activity");
 					}
 
 				})));
@@ -1331,20 +1332,12 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 
 						@Override
 						public void onClick(AjaxRequestTarget target) {
-							pullRequestService.checkAsync(getPullRequest(), false, true);
+							pullRequestService.reconcileAsync(getPullRequest(), true);
 							Session.get().success(_T("Pull request synchronization submitted"));
 						}
 
 					});
 					actions.add(new Link<Void>("delete") {
-
-						@Override
-						protected void onInitialize() {
-							super.onInitialize();
-							if (getPullRequest().getWorkspaces().size() == 0) {
-								add(new ConfirmClickModifier(_T("Do you really want to delete this pull request?")));
-							}
-						}
 
 						@Override
 						public void onClick() {
@@ -1378,7 +1371,14 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 							}
 						}
 
-					});
+					}.add(new ConfirmClickModifier(_T("Do you really want to delete this pull request?")) {
+
+						@Override
+						public boolean isEnabled(Component component) {
+							return component.isEnabledInHierarchy();
+						}
+
+					}));
 				} else {
 					actions.add(new WebMarkupContainer("synchronize"));
 					actions.add(new WebMarkupContainer("delete"));
@@ -1390,7 +1390,9 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 
 					@Override
 					public Collection<String> findObservables() {
-						return Sets.newHashSet(PullRequest.getChangeObservable(getPullRequest().getId()));
+						var requestId = getPullRequest().getId();
+						return Set.of(PullRequest.getChangeObservable(requestId),
+								Workspace.getPullRequestWorkspacesChangeObservable(requestId));
 					}
 
 				});
@@ -1565,12 +1567,14 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 											if (errorMessage != null) {
 												return errorMessage;
 											} else {
-												autoMerge.setCommitMessage(bean.getCommitMessage());
+												var settings = new AutoMerge();
+												settings.setEnabled(request.getAutoMerge().isEnabled());
+												settings.setCommitMessage(bean.getCommitMessage());
 												var user = SecurityUtils.getUser();
-												pullRequestChangeService.changeAutoMerge(user, request, autoMerge);
+												pullRequestChangeService.changeAutoMerge(user, request, settings);
 												Session.get().success(_T("Preset commit message updated"));
 												close();
-												pullRequestService.checkAutoMerge(request);
+												pullRequestService.reconcileAsync(request);
 												return null;
 											}
 										}
@@ -2146,7 +2150,7 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 			}
 
 			private boolean canOperate() {
-				return SecurityUtils.canWriteCode(getPullRequest().getProject())
+				return SecurityUtils.canWriteCode(getPullRequest().getSourceProject())
 						&& getPullRequest().getSourceProject() != null
 						&& SecurityUtils.canWorkOnProject(getPullRequest().getSourceProject())
 						&& getPullRequest().isOpen()
@@ -2186,7 +2190,7 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 					@Override
 					protected String operate(AjaxRequestTarget target) {
 						if (canOperate()) {
-							pullRequestReviewService.review(SecurityUtils.getUser(), getPullRequest(), true, getComment());
+							pullRequestReviewService.approve(SecurityUtils.getUser(), getLatestUpdate(), getComment());
 							notifyPullRequestChange(target);
 							Session.get().success(_T("Approved"));
 							return null;
@@ -2229,7 +2233,7 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 					@Override
 					protected String operate(AjaxRequestTarget target) {
 						if (canOperate()) {
-							pullRequestReviewService.review(SecurityUtils.getUser(), getPullRequest(), false, getComment());
+							pullRequestReviewService.requestChanges(SecurityUtils.getUser(), getLatestUpdate(), getComment());
 							notifyPullRequestChange(target);
 							Session.get().success(_T("Requested For changes"));
 							return null;
@@ -2482,7 +2486,7 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 				commitMessage = MessageFormat.format(_T("Merge branch \"{0}\" into branch \"{1}\""), 
 						request.getTargetBranch(), request.getSourceBranch());
 			}
-			mergeCommitId = gitService.merge(project, targetHead, sourceHead,
+			mergeCommitId = gitService.merge(project, sourceHead, targetHead,
 					false, user.asPerson(), user.asPerson(), commitMessage, false);
 		} else {
 			mergeCommitId = gitService.rebase(project, sourceHead, targetHead, user.asPerson());
@@ -2587,7 +2591,7 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 		tools.add(wrapForChat(new GetPullRequestComments(requestId)));
 
 		var projectId = pullRequest.getProject().getId();
-		var oldCommitId = ObjectId.fromString(pullRequest.getBaseCommitHash());
+		var oldCommitId = pullRequest.getMergeBase();
 		var newCommitId = ObjectId.fromString(pullRequest.getLatestUpdate().getHeadCommitHash());
 		tools.addAll(wrapForChat(ToolUtils.getDiffTools(projectId, oldCommitId, newCommitId, requestId)));
 		return tools;

@@ -15,8 +15,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
+import io.onedev.server.model.support.CompareContext;
 import org.apache.wicket.Component;
 import org.apache.wicket.RestartResponseException;
 import org.apache.wicket.Session;
@@ -72,17 +74,11 @@ import io.onedev.server.job.JobAuthorizationContext;
 import io.onedev.server.job.JobAuthorizationContextAware;
 import io.onedev.server.model.Build;
 import io.onedev.server.model.CodeComment;
-import io.onedev.server.model.CodeCommentReply;
-import io.onedev.server.model.CodeCommentStatusChange;
 import io.onedev.server.model.Project;
 import io.onedev.server.model.PullRequest;
-import io.onedev.server.model.support.CompareContext;
-import io.onedev.server.model.support.Mark;
 import io.onedev.server.model.support.code.BranchProtection;
 import io.onedev.server.security.SecurityUtils;
-import io.onedev.server.service.CodeCommentReplyService;
 import io.onedev.server.service.CodeCommentService;
-import io.onedev.server.service.CodeCommentStatusChangeService;
 import io.onedev.server.service.PullRequestService;
 import io.onedev.server.service.SettingService;
 import io.onedev.server.util.diff.WhitespaceOption;
@@ -108,6 +104,7 @@ import io.onedev.server.web.component.user.contributoravatars.ContributorAvatars
 import io.onedev.server.web.page.project.ProjectPage;
 import io.onedev.server.web.page.project.blob.ProjectBlobPage;
 import io.onedev.server.web.page.project.overview.ProjectOverviewPage;
+import io.onedev.server.web.util.DiffPlanarRange;
 import io.onedev.server.web.util.editbean.CommitMessageBean;
 import io.onedev.server.xodus.CommitInfoService;
 
@@ -120,9 +117,11 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 	// make sure to use a different value from wicket:id according to wicket bug:
 	// https://issues.apache.org/jira/browse/WICKET-6069
 	private static final String PARAM_COMPARE_WITH = "compare-with";
+
+	private static final String PARAM_PATH = "path";
 	
-	private static final String PARAM_BLAME_FILE = "blame-file";
-	
+	private static final String PARAM_BLAME = "blame";
+
 	private static final String PARAM_PULL_REQUEST = "request";
 	
 	private static final String PARAM_WHITESPACE_OPTION = "whitespace-option";
@@ -169,7 +168,7 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 
 	private WebMarkupContainer refsContainer;
 	
-	private WebMarkupContainer revisionDiff;
+	private RevisionDiffPanel revisionDiff;
 	
 	public CommitDetailPage(PageParameters params) {
 		super(params);
@@ -195,12 +194,12 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 		state.revision = Joiner.on("/").join(revisionSegments);
 		
 		state.compareWith = params.get(PARAM_COMPARE_WITH).toString();
-		state.whitespaceOption = WhitespaceOption.ofName(
-				params.get(PARAM_WHITESPACE_OPTION).toString(WhitespaceOption.IGNORE_TRAILING.name()));
+		state.blobPath = params.get(PARAM_PATH).toString();
+		state.mark = DiffPlanarRange.of(params.get(PARAM_MARK).toString());
+		state.blame = params.get(PARAM_BLAME).toBoolean(false);
+		state.whitespaceOption = WhitespaceOption.ofName(params.get(PARAM_WHITESPACE_OPTION).toString());
 		state.pathFilter = params.get(PARAM_PATH_FILTER).toString();
-		state.blameFile = params.get(PARAM_BLAME_FILE).toString();
 		state.commentId = params.get(PARAM_COMMENT).toOptionalLong();
-		state.mark = Mark.fromString(params.get(PARAM_MARK).toString());
 		state.requestId = params.get(PARAM_PULL_REQUEST).toOptionalLong();
 		
 		resolvedRevision = getProject().getRevCommit(state.revision, true).copy();
@@ -548,6 +547,7 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 			RevCommit parent = getParents().get(0);
 			State newState = new State();
 			newState.revision = parent.name();
+			newState.blame = state.blame;
 			newState.whitespaceOption = state.whitespaceOption;
 			newState.pathFilter = state.pathFilter;
 			Link<Void> link = new ViewStateAwarePageLink<Void>("parent", CommitDetailPage.class, 
@@ -574,6 +574,7 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 
 					State newState = new State();
 					newState.revision = parent.name();
+					newState.blame = state.blame;
 					newState.whitespaceOption = state.whitespaceOption;
 					newState.pathFilter = state.pathFilter;
 
@@ -586,6 +587,8 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 
 						@Override
 						public void onClick(AjaxRequestTarget target) {
+							if (state.mark != null && state.mark.isLeftSide() && !item.getModelObject().equals(getCompareWith()))
+								state.mark = null;
 							state.compareWith = item.getModelObject().name();
 							resolvedCompareWith = item.getModelObject().copy();
 
@@ -630,21 +633,23 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 	}
 	
 	private void newRevisionDiff(@Nullable AjaxRequestTarget target) {
-		IModel<String> blameModel = new IModel<>() {
+		IModel<Boolean> blameModel = new IModel<>() {
 
 			@Override
 			public void detach() {
 			}
 
 			@Override
-			public String getObject() {
-				return state.blameFile;
+			public Boolean getObject() {
+				return state.blame;
 			}
 
 			@Override
-			public void setObject(String object) {
-				state.blameFile = object;
-				pushState(RequestCycle.get().find(AjaxRequestTarget.class).orElse(null));
+			public void setObject(Boolean blame) {
+				state.blame = blame;
+				var target = RequestCycle.get().find(AjaxRequestTarget.class).orElseThrow();
+				newParentsContainer(target);
+				pushState(target);
 			}
 
 		};
@@ -662,6 +667,9 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 			@Override
 			public void setObject(String object) {
 				state.pathFilter = object;
+				state.commentId = null;
+				state.blobPath = null;
+				state.mark = null;
 				pushState(RequestCycle.get().find(AjaxRequestTarget.class).orElse(null));
 			}
 
@@ -674,7 +682,13 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 
 			@Override
 			public WhitespaceOption getObject() {
-				return state.whitespaceOption;
+				if (state.whitespaceOption != null) {
+					return state.whitespaceOption;
+				} else if (getOpenComment() != null) {
+					return getOpenComment().getCompareContext().getWhitespaceOption();
+				} else {
+					return null;
+				}
 			}
 
 			@Override
@@ -687,9 +701,39 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 
 		};
 		revisionDiff = new RevisionDiffPanel("revisionDiff", getCompareWith().name(), 
-				state.revision, pathFilterModel, whitespaceOptionModel, 
+				state.revision, state.blobPath, state.mark, pathFilterModel, whitespaceOptionModel,
 				blameModel, this) {
 			
+			@Override
+			protected void onChangeSelected(AjaxRequestTarget target, String blobPath) {
+				state.blobPath = blobPath;
+				state.commentId = null;
+				state.mark = null;
+				pushState(target);
+			}
+
+			@Override
+			protected void onMark(AjaxRequestTarget target, String blobPath, DiffPlanarRange mark) {
+				state.blobPath = blobPath;
+				state.mark = mark;
+				pushState(target);
+			}
+
+			@Override
+			protected String getMarkUrl(String blobPath, DiffPlanarRange mark) {
+				State markState = new State();
+				markState.blobPath = blobPath;
+				markState.mark = mark;
+				markState.blame = state.blame;
+				markState.whitespaceOption = state.whitespaceOption;
+				ObjectId compareWith = getCompareWith();
+				if (!compareWith.equals(ObjectId.zeroId()))
+					markState.compareWith = compareWith.name();
+				markState.pathFilter = state.pathFilter;
+				markState.revision = resolvedRevision.name();
+				return urlFor(CommitDetailPage.class, paramsOf(getProject(), markState)).toString();
+			}
+
 			@Override
 			protected Project getProject() {
 				return projectModel.getObject();
@@ -703,12 +747,6 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 					return null;
 			}
 
-			@Override
-			protected boolean isContextDifferent(CompareContext compareContext) {
-				return !compareContext.getOldCommitHash().equals(getCompareWith().name()) 
-						|| !compareContext.getNewCommitHash().equals(resolvedRevision.name());
-			}
-			
 		};
 		revisionDiff.setOutputMarkupId(true);
 		if (target != null) {
@@ -728,12 +766,9 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 	public static State getState(CodeComment comment, CompareContext compareContext) {
 		State state = new State();
 		state.commentId = comment.getId();
-		state.mark = comment.getMark();
 		state.revision = compareContext.getNewCommitHash();
-		if (!compareContext.getOldCommitHash().equals(ObjectId.zeroId().name()))
+		if (!compareContext.getOldCommitId().equals(ObjectId.zeroId()))
 			state.compareWith = compareContext.getOldCommitHash();
-		state.whitespaceOption = compareContext.getWhitespaceOption();
-		state.pathFilter = compareContext.getPathFilter();
 		return state;
 	}
 	
@@ -748,12 +783,14 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 			params.set(PARAM_COMMIT, state.revision);
 		if (state.compareWith != null)
 			params.set(PARAM_COMPARE_WITH, state.compareWith);
-		if (state.whitespaceOption != WhitespaceOption.IGNORE_TRAILING)
+		if (state.blobPath != null)
+			params.set(PARAM_PATH, state.blobPath);
+		if (state.blame)
+			params.set(PARAM_BLAME, true);
+		if (state.whitespaceOption != null)
 			params.set(PARAM_WHITESPACE_OPTION, state.whitespaceOption.name());
 		if (state.pathFilter != null)
 			params.set(PARAM_PATH_FILTER, state.pathFilter);
-		if (state.blameFile != null)
-			params.set(PARAM_BLAME_FILE, state.blameFile);
 		if (state.commentId != null)
 			params.set(PARAM_COMMENT, state.commentId);
 		if (state.mark != null)
@@ -777,7 +814,13 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 	@Override
 	protected void onPopState(AjaxRequestTarget target, Serializable data) {
 		super.onPopState(target, data);
+		State previousState = state;
 		state = (State) data;
+		boolean compareWithChanged = !Objects.equals(previousState.compareWith, state.compareWith);
+		if (compareWithChanged)
+			resolvedCompareWith = state.compareWith != null ? getProject().getRevCommit(state.compareWith, true).copy() : null;
+		if (compareWithChanged || previousState.blame != state.blame)
+			newParentsContainer(target);
 		newRevisionDiff(target);
 	}
 	
@@ -790,39 +833,26 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 		
 		@Nullable
 		public String compareWith;
+
+		@Nullable
+		public String blobPath;
+
+		public boolean blame;
 		
 		@Nullable
 		public Long commentId;
-		
-		public WhitespaceOption whitespaceOption = WhitespaceOption.IGNORE_TRAILING;
+
+		@Nullable
+		public WhitespaceOption whitespaceOption;
 		
 		@Nullable
 		public String pathFilter;
 		
 		@Nullable
-		public String blameFile;
-		
-		@Nullable
-		public Mark mark;
+		public DiffPlanarRange mark;
 		
 		@Nullable
 		public Long requestId;
-	}
-
-	@Override
-	public Mark getMark() {
-		return state.mark;
-	}
-
-	@Override
-	public String getMarkUrl(Mark mark) {
-		State markState = new State();
-		markState.mark = mark;
-		markState.whitespaceOption = state.whitespaceOption;
-		markState.compareWith = state.compareWith;
-		markState.pathFilter = state.pathFilter;
-		markState.revision = resolvedRevision.name();
-		return urlFor(CommitDetailPage.class, paramsOf(getProject(), markState)).toString();
 	}
 
 	private Collection<ObjectId> getDescendants() {
@@ -843,33 +873,22 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 	@Override
 	public void onCommentOpened(AjaxRequestTarget target, CodeComment comment) {
 		state.commentId = comment.getId();
-		state.mark = comment.getMark();
-		pushState(target);
-	}
-	
-	@Override
-	public void onCommentClosed(AjaxRequestTarget target) {
-		state.commentId = null;
+		state.blobPath = null;
 		state.mark = null;
 		pushState(target);
 	}
 	
 	@Override
-	public void onMark(AjaxRequestTarget target, Mark mark) {
-		state.mark = mark;
-		pushState(target);
-	}
-
-	@Override
-	public void onUnmark(AjaxRequestTarget target) {
-		state.mark = null;
+	public void onCommentClosed(AjaxRequestTarget target, String blobPath) {
+		state.blobPath = blobPath;
+		state.commentId = null;
 		pushState(target);
 	}
 	
 	@Override
-	public void onAddComment(AjaxRequestTarget target, Mark mark) {
+	public void onAddComment(AjaxRequestTarget target) {
 		state.commentId = null;
-		state.mark = mark;
+		state.mark = null;
 		pushState(target);
 	}
 	
@@ -895,27 +914,6 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 	}
 
 	@Override
-	public void onSaveComment(CodeComment comment) {
-		if (comment.isNew())
-			OneDev.getInstance(CodeCommentService.class).create(comment);
-		else
-			OneDev.getInstance(CodeCommentService.class).update(comment);
-	}
-	
-	@Override
-	public void onSaveCommentReply(CodeCommentReply reply) {
-		if (reply.isNew())
-			OneDev.getInstance(CodeCommentReplyService.class).create(reply);
-		else
-			OneDev.getInstance(CodeCommentReplyService.class).update(reply);
-	}
-
-	@Override
-	public void onSaveCommentStatusChange(CodeCommentStatusChange change, String note) {
-		OneDev.getInstance(CodeCommentStatusChangeService.class).create(change, note);
-	}
-	
-	@Override
 	protected Component newProjectTitle(String componentId) {
 		Fragment fragment = new Fragment(componentId, "projectTitleFrag", this);
 		fragment.add(new BookmarkablePageLink<Void>("commits", ProjectCommitsPage.class, 
@@ -929,7 +927,7 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 		Map<CodeComment, PlanarRange> oldComments = new HashMap<>();
 		for (CodeComment comment: commentsModel.getObject()) {
 			if (comment.getMark().getPath().equals(blobPath) 
-					&& comment.getMark().getCommitHash().equals(getCompareWith().name())) {
+					&& comment.getMark().getCommitId().equals(getCompareWith())) {
 				oldComments.put(comment, comment.getMark().getRange());
 			}
 		}
@@ -941,7 +939,7 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 		Map<CodeComment, PlanarRange> newComments = new HashMap<>();
 		for (CodeComment comment: commentsModel.getObject()) {
 			if (comment.getMark().getPath().equals(blobPath) 
-					&& comment.getMark().getCommitHash().equals(getCommit().name())) {
+					&& comment.getMark().getCommitId().equals(getCommit())) {
 				newComments.put(comment, comment.getMark().getRange());
 			}
 		}

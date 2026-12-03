@@ -1,11 +1,40 @@
 onedev.server.revisionDiff = {
-	onDiffDetailReady: function() {
-		$(".revision-diff>.body li.diff, .revision-diff>.body li.diff>div")
-			.css("scroll-margin-top", $(".revision-diff>.head").outerHeight() + "px");
+	onFileDiffReady: function() {
+		const $detail = $(".revision-diff>.body>.detail");
+		$detail.find(".change-tree .tree-content>a.active").removeClass("active");
+		const path = $detail.children(".file-diff").attr("data-selected-path");
+		const link = path && document.getElementById("diff-link-" + path);
+		if (link) {
+			link.classList.add("active");
+			this.scrollTreeSelectionIntoView();
+		}
 	},
-	setDiffLinkActive: function(linkId) {
-		$(".revision-diff>.body>.detail>.navigation .tree-content>a").removeClass("active");
-		$("#" + linkId).addClass('active');
+	scrollFileDiffIntoView: function() {
+		const diff = document.querySelector(".revision-diff>.body>.detail>.file-diff");
+		diff?.scrollIntoView({block: "start", inline: "nearest"});
+		this.scrollTreeSelectionIntoView();
+	},
+	scrollTreeSelectionIntoView: function() {
+		const content = document.querySelector(".revision-diff>.body>.detail>.change-tree>.content");
+		const link = content?.querySelector(".tree-content>a.active");
+		if (link) {
+			const scroller = $(content).scrollParent()[0];
+			const viewportTop = scroller === document ? 0 : scroller.getBoundingClientRect().top + scroller.clientTop;
+			const viewportBottom = viewportTop + (scroller === document ? document.documentElement.clientHeight : scroller.clientHeight);
+			const contentTop = content.getBoundingClientRect().top + content.clientTop;
+			const contentBottom = contentTop + content.clientHeight;
+			const visibleTop = Math.max(contentTop, viewportTop);
+			const visibleBottom = Math.min(contentBottom, viewportBottom);
+			const linkBounds = link.getBoundingClientRect();
+			// The page can clip the tree before it reaches its sticky position.
+			const fitsInView = visibleBottom - visibleTop >= linkBounds.height;
+			const top = fitsInView ? visibleTop : contentTop;
+			const bottom = fitsInView ? visibleBottom : contentBottom;
+			if (linkBounds.top < top)
+				content.scrollTop += linkBounds.top - top;
+			else if (linkBounds.bottom > bottom)
+				content.scrollTop += linkBounds.bottom - bottom;
+		}
 	},
 	initComment: function(commentId, diffId, leftSide, startLine, endLine) {
 		const $revisionDiff = $(".revision-diff");
@@ -39,10 +68,19 @@ onedev.server.revisionDiff = {
 		$inlineRows.remove();
 		$codeRow.after($inlineRow);
 	},
-	onWindowLoad: function() {
-		requestAnimationFrame(function() {
-			if (onedev.server.canUseCustomScrollOnLoad())
-				onedev.server.revisionDiff.scrollCommentIntoView({activity: onedev.server.codeComment.getLinkedActivity()});
+	onWindowLoad: function(fileSelected) {
+		requestAnimationFrame(() => {
+			if (!onedev.server.canUseCustomScrollOnLoad())
+				return;
+			const $revisionDiff = $(".revision-diff");
+			if ($revisionDiff.data("inlineComment"))
+				this.scrollCommentIntoView({activity: onedev.server.codeComment.getLinkedActivity()});
+			else if (fileSelected) {
+				if ($revisionDiff.find(".blob-text-diff").data("markRange"))
+					this.scrollTreeSelectionIntoView();
+				else
+					this.scrollFileDiffIntoView();
+			}
 		});
 	},
 	scrollCommentIntoView: function({activity, editor} = {}) {
@@ -84,24 +122,22 @@ onedev.server.revisionDiff = {
 			if (updatedHeight !== stickyHeight)
 				scroll(updatedHeight);
 		}
+		this.scrollTreeSelectionIntoView();
 	},
-	initNavigation: function() {
-		var $navigation = $(".revision-diff>.body>.detail>.navigation");
-		if ($navigation.is(":visible")) {
-			var $navigationResizeHandle = $navigation.children(".ui-resizable-handle");
-			$navigation.resizable({
+	initTree: function() {
+		var $tree = $(".revision-diff>.body>.detail>.change-tree");
+		if ($tree.is(":visible")) {
+			var $treeResizeHandle = $tree.children(".ui-resizable-handle");
+			$tree.resizable({
 				autoHide: false,
-				handles: {"e": $navigationResizeHandle},
+				handles: {"e": $treeResizeHandle},
 				minWidth: 200,
 				stop: function(e, ui) {
 					Cookies.set("revisionDiff.navigation.width", ui.size.width, {expires: Infinity});
 				}
 			});
+			this.scrollTreeSelectionIntoView();
 		}
-	},
-	onToggleNavigation: function() {
-		$(".navigation-toggle").prop("checked", $(".revision-diff>.body>.detail>.navigation").is(":visible"));
-		$(window).resize();
 	},
 	onSuggestionBatchChanged: function() {
 		var $batch = $(".revision-diff .batched-suggestions");
@@ -113,6 +149,27 @@ onedev.server.revisionDiff = {
 		}, 200);
 	}
 };
+
+document.addEventListener("keydown", function(event) {
+	if (event.defaultPrevented || event.isComposing || event.repeat
+			|| event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+		return;
+
+	const key = event.key.toUpperCase();
+	if (key !== "J" && key !== "K")
+		return;
+
+	const target = event.target;
+	if (onedev.server.util.isEditable(target) || $(target).closest(".CodeMirror").length
+			|| $(".modal:visible").length)
+		return;
+
+	const button = document.querySelector(`.revision-diff>.head button[aria-keyshortcuts="${key}"]:enabled`);
+	if (button) {
+		event.preventDefault();
+		button.click();
+	}
+});
 
 // Keep the thread available when its surrounding diff is refreshed.
 $(document).on('/dom/node/removing', function(event, node) {

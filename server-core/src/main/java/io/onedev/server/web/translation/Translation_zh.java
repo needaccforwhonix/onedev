@@ -220,6 +220,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Absolute", "绝对");
 		m.put("Absolute or relative url of the image", "图片的绝对或相对 URL");
 		m.put("Absolute or relative url of the link", "链接的绝对或相对 URL");
+		m.put("Absolute path in job containers", "任务 容器中的绝对路径");
 		m.put("Access", "访问");
 		m.put("Access Anonymously", "匿名访问");
 		m.put("Access Build Log", "访问构建日志");
@@ -240,7 +241,6 @@ public class Translation_zh extends TranslationResourceBundle {
 			"访问令牌用于 API 访问和仓库拉取/推送。它不能用于登录 Web 界面");
 		m.put("Access token is intended for api access or repository pull/push. It cannot be used to sign in to web ui", 
 			"访问令牌用于 API 访问或仓库拉取/推送。它不能用于登录 Web 界面");
-		m.put("Access token regenerated successfully", "访问令牌重新生成成功");
 		m.put("Access token regenerated, make sure to update the token at agent side", "访问令牌已重新生成，请确保在代理端更新令牌");
 		m.put("Accessible Sites", "可访问站点");
 		m.put("Account Email", "账户邮箱");
@@ -449,6 +449,8 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Application Access", "应用程序访问");
 		m.put("Application deleted", "应用程序已删除");
 		m.put("Application registered", "应用程序已注册");
+		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
+			"应用程序从此 JSON Web Key Set (JWKS) 端点检索公钥。密钥重新生成时，URL 保持不变。");
 		m.put("Applications with access to your account and selected projects. Open an application to review its tokens and permissions, or revoke its access.", 
 			"可以访问您账户和选定项目的应用程序。打开一个应用程序以查看其令牌和权限，或撤销其访问权限。");
 		m.put("Apply suggested change from code comment", "从代码评论应用建议的更改");
@@ -1046,19 +1048,24 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Copy Files with SCP", "使用 SCP 复制文件");
 		m.put("Copy Markdown", "复制 Markdown");
 		m.put("Copy Selected Issues To...", "复制选定的工单到...");
+		m.put("Copy access token", "复制访问令牌");
 		m.put("Copy as Markdown", "复制为 Markdown");
 		m.put("Copy client ID", "复制客户端 ID");
 		m.put("Copy client secret", "复制客户端密钥");
 		m.put("Copy dashboard", "复制仪表板");
 		m.put("Copy permanent link", "复制永久链接");
 		m.put("Copy public key", "复制公钥");
+		m.put("Copy public key URL", "复制公钥 URL");
 		m.put("Copy selected text to clipboard", "复制选中的文本到剪贴板");
+		m.put("Copy terminal text", "复制终端文本");
 		m.put("Copy the client secret now. It will not be shown again.", "立即复制客户端密钥。它将不会再次显示。");
 		m.put("Copy this executor", "复制此执行器");
 		m.put("Copy this provisioner", "复制此配置器");
 		m.put("Copy this rule", "复制此规则");
 		m.put("Copy this spec", "复制此规范");
 		m.put("Copy to clipboard", "复制到剪贴板");
+		m.put("Copy your access token now. It will not be shown again.", "现在复制您的访问令牌。它将不会再次显示。");
+		m.put("Could not copy to clipboard", "无法复制到剪贴板");
 		m.put("Count", "数量");
 		m.put("Coverage Statistics", "代码覆盖率统计");
 		m.put("Covered", "覆盖");
@@ -1143,11 +1150,6 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Current Iteration", "当前迭代");
 		m.put("Current Value", "现值");
 		m.put("Current avatar", "当前头像");
-		m.put("Current context is different from the context when this comment is added, click to show the comment context", 
-			"当前上下文与添加此评论时的上下文不同，点击显示评论上下文");
-		m.put("Current context is different from the context when this reply is added, click to show the reply context", 
-			"当前上下文与添加此回复时的上下文不同，点击显示回复上下文");
-		m.put("Current context is different from this action, click to show the comment context", "当前上下文与此操作不同，点击显示评论上下文");
 		m.put("Current platform", "当前平台");
 		m.put("Current project", "当前项目");
 		m.put("Current step index / total number of steps", "当前步骤索引 / 总步骤数");
@@ -1288,7 +1290,6 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Description too long", "描述过长");
 		m.put("Destination Path", "目标路径");
 		m.put("Destinations", "目标");
-		m.put("Diff is too large to be displayed.", "差异太大，无法显示");
 		m.put("Diff options", "比较选项");
 		m.put("Digest", "摘要");
 		m.put("Digest invalid", "摘要无效");
@@ -1412,6 +1413,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Download log", "下载日志");
 		m.put("Download patch", "下载补丁");
 		m.put("Download tag archive", "下载标签归档");
+		m.put("Download this patch?", "下载此补丁？");
 		m.put("Drop files here or click to upload", "将文件拖到此处或点击上传");
 		m.put("Dry Run", "试运行");
 		m.put("Due Date", "截止日期");
@@ -1685,6 +1687,8 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("File name", "文件名");
 		m.put("File name patterns such as *.java, *.c", "文件名模式，如 *.java, *.c");
 		m.put("File not found", "文件未找到");
+		m.put("File or directory on the server/agent filesystem. Keep the source, any symlink targets, and their parent directories under administrator control. If the server/agent runs in Docker, bind mount it into the server/agent first and specify the path visible inside it", 
+			"服务器/代理文件系统上的文件或目录。保持源文件、任何符号链接目标及其父目录在管理员控制下。如果服务器/代理运行在 Docker 中，先将其绑定挂载到服务器/代理中，并指定其内部可见的路径");
 		m.put("Files", "文件");
 		m.put("Files to Be Indexed", "待索引的文件");
 		m.put("Filter", "过滤");
@@ -2040,6 +2044,8 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Inherit from parent", "从父级继承");
 		m.put("Inherited", "继承");
 		m.put("Initialization", "初始化");
+		m.put("Inline comments and thread updates don't email watchers. To notify them, post a comment on the pull request, approve it, or request changes", 
+			"内联评论和线程更新不会通过电子邮件通知观察者。要通知他们，请在合并请求上发表评论、批准或请求更改");
 		m.put("Input Spec", "输入规范");
 		m.put("Input URL", "输入 URL");
 		m.put("Input allowed CORS origin, hit ENTER to add", "输入允许的 CORS 来源，按回车键添加");
@@ -2062,7 +2068,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Interpreter", "解释器");
 		m.put("Invalid GPG signature", "无效的 GPG 签名");
 		m.put("Invalid PCRE syntax", "无效的 PCRE 语法");
-		m.put("Invalid access token: {0}", "无效的访问令牌：{0}");
+		m.put("Invalid access token", "无效的访问令牌");
 		m.put("Invalid build number: {0}", "无效的构建编号: {0}");
 		m.put("Invalid credentials", "无效的凭据");
 		m.put("Invalid date range, expecting \"yyyy-MM-dd to yyyy-MM-dd\"", "无效的日期范围，期望 \"yyyy-MM-dd to yyyy-MM-dd\"");
@@ -2073,7 +2079,6 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Invalid pack ID: {0}", "无效的包 ID: {0}");
 		m.put("Invalid pull request number: {0}", "无效的合并请求编号：{0}");
 		m.put("Invalid request path", "无效的请求路径");
-		m.put("Invalid selection, click for details", "无效的选择，点击查看详情");
 		m.put("Invalid ssh signature", "无效的 ssh 签名");
 		m.put("Invalid state response", "状态响应无效");
 		m.put("Invalid state. Please make sure you are visiting ${productName} using server url specified in system setting", 
@@ -2254,6 +2259,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Key Fingerprint", "密钥指纹");
 		m.put("Key ID", "密钥 ID");
 		m.put("Key Secret", "密钥密钥");
+		m.put("Key Size", "密钥大小");
 		m.put("Key Type", "密钥类型");
 		m.put("Keys", "密钥");
 		m.put("Kubectl Config File", "Kubectl 配置文件");
@@ -2469,6 +2475,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Most probably there are import errors in the <a wicket:id=\"buildSpec\">build spec</a>", 
 			"最有可能的是<a wicket:id=\"buildSpec\">构建规范</a>中存在导入错误");
 		m.put("Mount Docker Sock", "挂载 Docker Sock");
+		m.put("Mount this path read-only at the specified container target", "将此路径以只读方式挂载到指定的容器目标");
 		m.put("Move", "移动");
 		m.put("Move All Queried Issues To...", "移动所有查询的工单到...");
 		m.put("Move All Queried Projects To...", "移动所有查询的项目到...");
@@ -2493,7 +2500,6 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Name Of Empty Value", "空值的名称");
 		m.put("Name On the Other Side", "另一侧的名称");
 		m.put("Name Prefix", "名称前缀");
-		m.put("Name already used by another access token of the owner", "此名称已被其他访问令牌的所有者使用");
 		m.put("Name already used by another link", "名称已被另一个链接使用");
 		m.put("Name and name on the other side should be different", "名称和另一侧的名称应该不同");
 		m.put("Name containing spaces or starting with dash needs to be quoted", "名称包含空格或以破折号开头需要用引号包围");
@@ -2547,6 +2553,8 @@ public class Translation_zh extends TranslationResourceBundle {
 			"新版本可用。红色表示安全/关键更新，黄色表示错误修复，蓝色表示功能更新。点击查看更改。可在系统设置中禁用");
 		m.put("Next", "下一步");
 		m.put("Next Iteration ({0})", "下一次迭代 ({0})");
+		m.put("Next changed file", "下一个更改的文件");
+		m.put("Next changed file (J)", "下一个更改的文件 (J)");
 		m.put("Next commit", "下一个提交");
 		m.put("Next year", "明年");
 		m.put("Next {0}", "后一个{0}");
@@ -2612,6 +2620,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("No fields to prompt", "无要提示的字段");
 		m.put("No fields to remove", "无要删除的字段");
 		m.put("No file attachments", "没有文件附件");
+		m.put("No file to show diff", "没有文件显示差异");
 		m.put("No group by", "无分组");
 		m.put("No groups claim returned", "没有返回组声明");
 		m.put("No groups to remove from", "没有可移除的组");
@@ -2754,6 +2763,8 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("On Behalf Of", "发起");
 		m.put("On Branches", "在分支上");
 		m.put("One year", "一年");
+		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
+			"OneDev 自动生成此密钥以签署 OpenID Connect ID 令牌。应用程序使用其公钥验证用户是否通过此 OneDev 实例登录。");
 		m.put("Online", "在线");
 		m.put("Only create merge commit if target branch cannot be fast-forwarded to source branch", 
 			"仅当目标分支不能 fast-forward 到源分支时才创建合并提交");
@@ -3044,6 +3055,10 @@ public class Translation_zh extends TranslationResourceBundle {
 			"可选择指定单独的目录来存储包文件。非绝对目录被视为相对于站点目录");
 		m.put("Optionally specify services required by this job. <b class='text-warning'>NOTE:</b> Services are supported by Docker, Kubernetes, and sandbox executors", 
 			"可选地指定此任务所需的服务。<b class='text-warning'>注意：</b>服务由 Docker、Kubernetes 和沙箱执行器支持");
+		m.put("Optionally specify shell commands to run to set up the workspace. These commands will\nrun from working directory holding cloned repository files. It runs after cache and\nuser data restored and config files generated", 
+			"可选地指定要运行的 shell 命令以设置工作区。这些命令将\n从包含克隆的存储库文件的工作目录运行。它在缓存和\n用户数据恢复以及配置文件生成之后运行。");
+		m.put("Optionally specify shell commands to run to tear down the workspace. These commands will\nrun from working directory holding cloned repository files when the workspace is being\nstopped, before cache and user data are uploaded. Failure of these commands will be\nlogged without affecting the upload", 
+			"可选地指定要运行的 shell 命令以拆解工作区。这些命令将\n从包含克隆的存储库文件的工作目录运行，当工作区被\n停止时，在缓存和用户数据上传之前运行。这些命令的失败将被\n记录，但不会影响上传。");
 		m.put("Optionally specify space-separated accessible site names. Use '*' or '?' for wildcard match. Prefix with '-' to exclude. The public site is always accessible", 
 			"可选地指定以空格分隔的可访问站点名称。使用 '*' 或 '?' 进行通配符匹配。以 '-' 为前缀以排除。公共站点始终可访问");
 		m.put("Optionally specify space-separated branches applicable for this transition. Use '**', '*' or '?' for <a href='${docsite}/appendix/path-wildcard' target='_blank'>path wildcard match</a>. Prefix with '-' to exclude. Leave empty to match all", 
@@ -3078,7 +3093,6 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Optionally specify the minimum value allowed.", "可选择指定允许的最小值");
 		m.put("Optionally specify the project to publish site files to. Leave empty to publish to current project", 
 			"可选择指定要发布站点文件的项目。留空则发布到当前项目");
-		m.put("Optionally specify user name to access remote repository", "可选择指定用于访问远程仓库的用户名");
 		m.put("Optionally specify valid scopes of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary scope", 
 			"可选择指定有效的常规提交范围（按 ENTER 添加值）。留空则允许任意范围");
 		m.put("Optionally specify valid types of conventional commits (hit ENTER to add value). Leave empty to allow arbitrary type", 
@@ -3325,9 +3339,12 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Prevent Deletion", "防止删除");
 		m.put("Prevent Forced Push", "防止强制推送");
 		m.put("Prevent Update", "防止更新");
+		m.put("Prevent jobs from modifying the mounted file or directory", "防止任务 修改已挂载的文件或目录");
 		m.put("Preview", "预览");
 		m.put("Previous", "上一步");
 		m.put("Previous Value", "前值");
+		m.put("Previous changed file", "上一个更改的文件");
+		m.put("Previous changed file (K)", "上一个更改的文件 (K)");
 		m.put("Previous commit", "上一个提交");
 		m.put("Previous year", "去年");
 		m.put("Previous {0}", "前一个{0}");
@@ -3414,6 +3431,8 @@ public class Translation_zh extends TranslationResourceBundle {
 			"清理 docker buildx 构建器的镜像缓存。此步骤调用 docker buildx prune 命令以删除 Docker 或沙箱执行器使用的构建器缓存");
 		m.put("Public", "公开");
 		m.put("Public Key", "公钥");
+		m.put("Public Key JSON", "公钥 JSON");
+		m.put("Public Key URL", "公钥 URL");
 		m.put("Public Roles", "公共角色");
 		m.put("Public site", "公共站点");
 		m.put("Publish", "发布");
@@ -3534,6 +3553,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Re-run request submitted", "重新运行请求已提交");
 		m.put("Re-run this build", "重新运行此构建");
 		m.put("Read", "读取");
+		m.put("Read Only", "只读");
 		m.put("Read body", "读取正文");
 		m.put("Readiness Check Command", "准备检查命令");
 		m.put("Really want to delete this code comment?", "您确定要删除此代码评论吗？");
@@ -3688,6 +3708,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Review required for deletion. Submit pull request instead", "需要审查才能删除。请提交合并请求");
 		m.put("Review required for this change. Please submit pull request instead", "此更改需要审核。请提交拉取请求。");
 		m.put("Review required for this change. Submit pull request instead", "需要审查才能更改。请提交合并请求");
+		m.put("Reviewed", "已审阅");
 		m.put("Reviewers", "审查者");
 		m.put("Revision", "修订");
 		m.put("Revision indexing in progress...", "正在索引当前版本...");
@@ -3707,8 +3728,10 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Roles", "角色");
 		m.put("Root Projects", "根项目");
 		m.put("Roslynator Report", "Roslynator 报告");
+		m.put("Rotate Access Token", "旋转访问令牌");
 		m.put("Rotate Secret", "旋转密钥");
 		m.put("Rotate the client secret and revoke all authorizations?", "旋转客户端密钥并撤销所有授权？");
+		m.put("Rotate this access token and invalidate its current value?", "旋转此访问令牌并使其当前值失效？");
 		m.put("RubyGems(s)", "RubyGems");
 		m.put("Ruff Report", "Ruff 报告");
 		m.put("Rule will apply if user operating the tag matches criteria specified here", "规则将在用户操作标签时应用此处指定的条件");
@@ -3930,6 +3953,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Shortcuts", "快捷方式");
 		m.put("Show / Create", "显示 / 创建");
 		m.put("Show Archived", "显示已归档");
+		m.put("Show Blame", "显示责任归属");
 		m.put("Show Branch/Tag", "显示分支/标签");
 		m.put("Show Build Status", "显示构建状态");
 		m.put("Show Closed", "显示已关闭");
@@ -3965,7 +3989,6 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Show previous match", "显示上一个匹配");
 		m.put("Show test cases of this test suite", "显示此测试套件的测试用例");
 		m.put("Show total estimated/spent time", "显示总预计/已用时间");
-		m.put("Showing first {0} files as there are too many", "显示前 {0} 个文件，因为文件太多");
 		m.put("Showing the latest {0} entries. Download the log for all entries.", "显示最新的 {0} 条条目。下载日志以获取所有条目。");
 		m.put("Sign In", "登录");
 		m.put("Sign In To", "登录到");
@@ -3986,6 +4009,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Signed with an unknown GPG key ", "使用未知的 GPG 密钥签名");
 		m.put("Signed with an unknown ssh key", "使用未知的 ssh 密钥签名");
 		m.put("Signer Email Addresses", "签署者邮箱地址");
+		m.put("Signing Algorithm", "签名算法");
 		m.put("Signing Key ID", "签署密钥 ID");
 		m.put("Similar Issues", "相似工单");
 		m.put("Single Sign On", "单点登录");
@@ -4157,6 +4181,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Specify a secret to be used as access token to trigger job in above project", "指定一个秘密作为访问令牌以触发上述项目中的任务");
 		m.put("Specify a secret whose value is an access token with upload cache permission for above project. Note that this property is not required if upload cache to current or child project and build commit is reachable from default branch", 
 			"指定一个密钥，其值是具有上述项目上传缓存权限的访问令牌。注意，如果上传缓存到当前或子项目且构建提交可从默认分支访问，则不需要此属性");
+		m.put("Specify a valid HTTP or HTTPS homepage", "指定一个有效的 HTTP 或 HTTPS 主页");
 		m.put("Specify absolute path to the config file used by kubectl to access the cluster. Leave empty to have kubectl determining cluster access information automatically", 
 			"指定 kubectl 用于访问集群的配置文件的绝对路径。留空让 kubectl 自动确定集群访问信息");
 		m.put("Specify absolute path to the kubectl utility, for instance: <i>/usr/bin/kubectl</i>. If left empty, ${productName} will try to find the utility from system path", 
@@ -4441,10 +4466,13 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Specify timeout in seconds. It counts from the time when job starts running", "指定超时时间（以秒为单位）。从任务开始运行时开始计时");
 		m.put("Specify title of the issue", "指定工单的标题");
 		m.put("Specify uid:gid to run container as", "指定 uid:gid 以容器身份运行");
+		m.put("Specify up to 20 exact redirect URIs, using HTTPS, loopback HTTP, or a native app scheme", 
+			"最多指定 20 个精确的重定向 URI，使用 HTTPS、回环 HTTP 或本地应用程序方案");
 		m.put("Specify url of YouTrack API. For instance <tt>http://localhost:8080/api</tt>", "指定 YouTrack API 的 URL。例如 <tt>http://localhost:8080/api</tt>");
 		m.put("Specify user name of above machine for SSH authentication", "指定上述机器的用户名用于 SSH 身份验证");
 		m.put("Specify user name of specified registry", "指定指定注册表的用户名");
 		m.put("Specify user name of the registry", "指定注册表的用户名");
+		m.put("Specify user name to access remote repository", "指定用户名以访问远程存储库");
 		m.put("Specify user name to authenticate with", "指定用于身份验证的用户名");
 		m.put("Specify value of the environment variable", "指定环境变量的值");
 		m.put("Specify web UI session timeout in minutes. Leave empty to never expire when browser is open. Existing sessions will not be affected after changing this value.", 
@@ -4862,6 +4890,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Toggle comments", "切换评论");
 		m.put("Toggle commits", "切换提交");
 		m.put("Toggle detail message", "切换详细信息");
+		m.put("Toggle file tree", "切换文件树");
 		m.put("Toggle fixed width font", "切换固定宽度字体");
 		m.put("Toggle full screen", "切换全屏");
 		m.put("Toggle half screen", "切换半屏");
@@ -4963,7 +4992,6 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Unable To Delete/Disable Right Now", "目前无法删除/禁用");
 		m.put("Unable to apply change as otherwise you will not be able to manage this project", "无法应用更改，否则您将无法管理此项目");
 		m.put("Unable to change password as you are authenticating via external system", "无法更改密码，因为您正在通过外部系统进行认证");
-		m.put("Unable to comment", "无法添加评论");
 		m.put("Unable to connect to server", "无法连接到服务器");
 		m.put("Unable to create protected branch", "无法创建受保护的分支");
 		m.put("Unable to create protected tag", "无法创建受保护的标签");
@@ -5269,6 +5297,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Whether or not to send notifications to issue watchers for this change", "是否为此更改向工单观察者发送通知");
 		m.put("Whether or not to show branch/tag column", "是否显示分支/标签列");
 		m.put("Whether or not to show duration column", "是否显示持续时间列");
+		m.put("Whether or not to use credentials to access remote repository", "是否使用凭据访问远程存储库");
 		m.put("Whether or not to use user avatar from a public service", "是否使用公共服务提供的用户头像");
 		m.put("Whether or not use force option to overwrite changes in case ref updating cannot be fast-forwarded", 
 			"在引用更新无法快进的情况下，是否使用强制选项覆盖更改");
@@ -5295,6 +5324,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("Window", "窗口");
 		m.put("Window Memory", "窗口内存");
 		m.put("Windows Batch", "Windows 批处理");
+		m.put("With Credential", "使用凭据");
 		m.put("With current number of users ({0}), the subscription will be active until <b>{1}</b>", 
 			"根据当前用户数（{0}），订阅将有效至<b>{1}</b>");
 		m.put("Work In Progress", "进行中");
@@ -5385,6 +5415,7 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("backlog ", "待办");
 		m.put("base", "基准");
 		m.put("before specified date", "在指定日期之前");
+		m.put("bits", "位");
 		m.put("branch \"{0}\" is created", "分支 \"{0}\" 已创建");
 		m.put("branch is created", "分支已创建");
 		m.put("branch the build commit is merged into", "构建提交合并到的分支");
@@ -5615,16 +5646,21 @@ public class Translation_zh extends TranslationResourceBundle {
 		m.put("{jakarta.validation.constraints.NotEmpty.message}", "{jakarta.validation.constraints.NotEmpty.message}");
 		m.put("{jakarta.validation.constraints.NotNull.message}", "{jakarta.validation.constraints.NotNull.message}");
 		m.put("{jakarta.validation.constraints.Size.message}", "{jakarta.validation.constraints.Size.message}");
-		m.put("Applications retrieve the public key from this JSON Web Key Set (JWKS) endpoint. The URL stays the same when the key is regenerated.", 
-			"应用程序从此 JSON Web Key Set (JWKS) 端点检索公钥。密钥重新生成时，URL 保持不变。");
-		m.put("Copy public key URL", "复制公钥 URL");
-		m.put("Key Size", "密钥大小");
-		m.put("OneDev generates this key automatically to sign OpenID Connect ID tokens. Applications use its public key to verify that users signed in through this OneDev instance.", 
-			"OneDev 自动生成此密钥以签署 OpenID Connect ID 令牌。应用程序使用其公钥验证用户是否通过此 OneDev 实例登录。");
-		m.put("Public Key JSON", "公钥 JSON");
-		m.put("Public Key URL", "公钥 URL");
-		m.put("Signing Algorithm", "签名算法");
-		m.put("bits", "位");
+		m.put("Commit of the code comment is missing", "代码注释的提交缺失");
+		m.put("Commits missing in repository", "仓库中缺少提交");
+		m.put("Content is identical with all whitespaces ignored", "内容在忽略所有空白字符后是相同的");
+		m.put("Content is identical with leading whitespaces ignored", "内容在忽略前导空白字符后是相同的");
+		m.put("Content is identical with trailing whitespaces ignored", "内容在忽略尾随空白字符后是相同的");
+		m.put("Content is identical with whitespace changes ignored", "内容在忽略空白字符变化后是相同的");
+		m.put("Detected encoding changed from {0} to {1}. The decoded text is identical.", "检测到编码从 {0} 更改为 {1}。解码后的文本是相同的。");
+		m.put("File bytes changed. The decoded text is identical.", "文件字节已更改。解码后的文本是相同的。");
+		m.put("File mode changed. Content is identical.", "文件模式已更改。内容是相同的。");
+		m.put("History of target branch and source branch are unrelated", "目标分支和源分支的历史记录无关");
+		m.put("Invalid selection.", "无效的选择。");
+		m.put("Switch to “{0}” and select the lines again.", "切换到“{0}”并重新选择这些行。");
+		m.put("The selection crosses hidden lines.", "选择范围跨越了隐藏的行。");
+		m.put("The selection includes expanded lines.", "选择范围包含已展开的行。");
+		m.put("The selection starts and ends in different revisions.", "选择范围的起点和终点位于不同的修订版本中。");
 	}
 		
 	@Override
